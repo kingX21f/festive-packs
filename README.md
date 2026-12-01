@@ -11,7 +11,7 @@ info slideshows. One app installs them, keeps them up to date and takes them bac
 
 **You need:** Echo VR running through EchoVRCE on Windows 10 or 11. Start Echo VR once before installing.
 
-1. **Download** [EchoChristmasLobby.exe](https://github.com/kingX21f/festive-packs/releases/latest/download/EchoChristmasLobby.exe).
+1. **Download** [EchoChristmasLobby.exe](https://github.com/kingX21f/festive-packs/releases/latest).
 2. **Close Echo VR** if it's running.
 3. **Run the exe.**
    If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**.
