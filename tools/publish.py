@@ -295,7 +295,17 @@ def push_source(owner_repo, message):
 
     print(f"\nUpdating the code and how-to page in {owner_repo}...")
     run(["gh", "auth", "setup-git"], check=False)  # git signs in with your GitHub account
-    if not os.path.isdir(os.path.join(ROOT, ".git")):
+    gitdir = os.path.join(ROOT, ".git")
+    # a combine that got stuck last time: step out of it but keep every file exactly as it is now
+    if os.path.isdir(os.path.join(gitdir, "rebase-merge")) or os.path.isdir(os.path.join(gitdir, "rebase-apply")):
+        if not ok("rebase", "--quit"):
+            git("rebase", "--abort", check=False)
+    if os.path.exists(os.path.join(gitdir, "MERGE_HEAD")):
+        if not ok("merge", "--quit"):
+            git("merge", "--abort", check=False)
+    if os.path.isdir(gitdir) and not ok("symbolic-ref", "-q", "HEAD"):
+        git("checkout", "-q", "-B", "main")  # back on the main branch, files untouched
+    if not os.path.isdir(gitdir):
         git("init", "-q")
         git("symbolic-ref", "HEAD", "refs/heads/main")
     if not ok("remote", "set-url", "origin", url):
@@ -305,14 +315,28 @@ def push_source(owner_repo, message):
         git("config", "user.name", who)
         git("config", "user.email", f"{who}@users.noreply.github.com")
     git("fetch", "-q", "origin", check=False)
+    # files left half-combined (with <<<<<<< marks) get the GitHub website's version
+    listed = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True).stdout.splitlines()
+    for f in listed:
+        if not f.endswith((".md", ".py", ".go", ".bat", ".json", ".txt", ".rc", ".manifest")):
+            continue
+        try:
+            text = open(os.path.join(ROOT, f), encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        if re.search(r"^<{7} ", text, re.M) and re.search(r"^>{7} ", text, re.M) and ok("cat-file", "-e", f"origin/main:{f}"):
+            print(f"  {f} had leftover conflict marks - using the version from GitHub")
+            git("checkout", "origin/main", "--", f)
     if ok("rev-parse", "--verify", "-q", "origin/main") and not ok("rev-parse", "--verify", "-q", "HEAD"):
         git("reset", "-q", "origin/main")  # start from what's on GitHub; our files replace its first README
     git("add", "-A")
     if not ok("diff", "--cached", "--quiet"):
         git("commit", "-q", "-m", message)
-    if git("push", "-q", "-u", "origin", "main", check=False).returncode != 0:
-        git("pull", "-q", "--rebase", "origin", "main", check=False)  # someone changed it on GitHub: go on top
-        git("push", "-q", "-u", "origin", "main")  # stops publishing if it still fails
+    if ok("rev-parse", "--verify", "-q", "origin/main") and not ok("merge-base", "--is-ancestor", "origin/main", "HEAD"):
+        # the repo was changed on the website (like README edits): keep those, add ours
+        print("  (combining with changes made on the GitHub website - yours from there are kept)")
+        git("merge", "-q", "--no-edit", "-X", "theirs", "origin/main")
+    git("push", "-q", "-u", "origin", "main")  # stops publishing if it fails
     print(f"  done: https://github.com/{owner_repo}")
 
 
@@ -457,6 +481,10 @@ def main():
         shutil.rmtree(rel_dir, ignore_errors=True)
         if a.gh and not a.local:
             push_source(owner_repo, "Update the add-on page")
+            if app_tag and not release_exists(owner_repo, app_tag):
+                publish_app(owner_repo, app_tag, exe_out, name)
+            tidy_old_releases(owner_repo, app_tag)
+            print(f"\nLink for friends: https://github.com/{owner_repo}/releases/latest/download/EchoChristmasLobby.exe")
         return
 
     if a.local:
@@ -485,7 +513,7 @@ def main():
         print("Push this folder to GitHub (git add -A, commit, push) to publish it.")
         return
     push_source(owner_repo, f"Publish screens {version}")
-    if installer_changed:
+    if app_tag and (installer_changed or not release_exists(owner_repo, app_tag)):
         publish_app(owner_repo, app_tag, exe_out, name)
     tidy_old_releases(owner_repo, app_tag)
     old = (prev or {}).get("files_repo")
