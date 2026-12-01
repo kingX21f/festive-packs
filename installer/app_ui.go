@@ -389,8 +389,8 @@ func (u *UI) stateKey() string {
 	if toastOn {
 		fmt.Fprintf(&b, "toast%.2f|", u.now)
 	}
-	fmt.Fprintf(&b, "%d|%d|%v|%v|%s|%s|%v|%v|%v|%v|%v|%s|%v|%s|", nimg, nlayers, s.Ready, s.Busy, s.Version, s.LatestErr,
-		s.EchoRunning, s.AutoUpdate, s.Quest, s.QuestOn, s.QuestReady, s.QuestVersion, s.Installs, s.Repo)
+	fmt.Fprintf(&b, "%d|%d|%v|%v|%s|%s|%v|%v|%v|%v|%v|%s|", nimg, nlayers, s.Ready, s.Busy, s.Version, s.LatestErr,
+		s.EchoRunning, s.AutoUpdate, s.Quest, s.QuestReady, s.Installs, s.Repo)
 	for _, sc := range s.Screens {
 		fmt.Fprintf(&b, "%s%v%s,", sc.Slot, sc.Preview, sc.Label)
 	}
@@ -1023,35 +1023,47 @@ func (u *UI) pageQuest() {
 		msg = "The headset isn't ready. Unplug it and plug it back in."
 	case !q.Game:
 		msg = model + " is connected, but Echo VR isn't installed on it."
-	case !q.EchoVRCE:
-		msg = "EchoVRCE on Quest can't swap the lobby screens yet, so there's nothing to put on " +
-			strings.TrimPrefix(model, "Your ") + " for now. This page offers the install as soon as EchoVRCE adds it."
+	case !q.Data:
+		msg = "Start Echo VR on the headset once and let it finish setting up, then come back here."
 	case !s.QuestReady:
-		msg, btn, act = model+" is connected. Quest screens aren't out yet, so make a Quest report and send it to the add-on maker.", "Make Quest report", "quest-report"
-		if j := s.Job; j != nil && j.Kind == "report" && !j.Running && j.Path != "" {
-			alt, altAct = "Show the file", "show-report"
-		}
-	case s.QuestOn && s.QuestVersion == s.Version:
-		msg, btn, act = "Christmas screens are on your "+strings.TrimPrefix(model, "Your ")+".", "Reinstall on Quest", "quest-install"
+		msg = model + " is connected. Quest screens aren't published yet - check back soon."
+	case q.Xmas == "on" && q.XmasVer == s.Version:
+		msg, btn, act = "Christmas screens are on your "+strings.TrimPrefix(model, "Your ")+".", "Reinstall", "quest-install"
+		alt, altAct = "Remove from Quest", "quest-remove"
+	case q.Xmas == "on":
+		msg, btn, act = "New Quest screens are ready.", "Update Quest", "quest-install"
+		alt, altAct = "Remove from Quest", "quest-remove"
+	case q.Xmas == "gone":
+		msg, btn, act = "Echo VR's data on the headset was updated, which took the Christmas screens out. Put them back in?", "Install on Quest", "quest-install"
 	default:
-		msg, btn, act = model+" is connected and ready.", "Install on Quest", "quest-install"
-		if s.QuestOn {
-			msg, btn = "New Quest screens are ready.", "Update Quest"
+		msg, btn, act = model+" is connected and ready. Echo VR closes on the headset while the screens go in.", "Install on Quest", "quest-install"
+	}
+	if q.Xmas == "on" {
+		switch q.Started {
+		case "ok":
+			msg += " Echo VR loaded them the last time it started."
+		case "":
+			msg += " Start Echo VR on the headset and go to the lobby."
+		default:
+			msg += " When Echo VR last started it reported \"" + q.Started + "\" for its data. If the game misbehaves, remove them."
 		}
+	}
+	if j := s.Job; j != nil && j.Kind == "report" && !j.Running && j.Path != "" && alt == "" {
+		alt, altAct = "Show the report", "show-report"
 	}
 	yy := c.Paragraph(u.f("inter", 14), u.p(x), u.p(ay+14), u.p(420), msg, cSoft, u.p(21))
 	busy := s.Busy
 	if btn != "" {
 		r := Rect{u.p(x), yy + u.p(2), u.p(200), u.p(40)}
 		label := btn
-		if j := s.Job; busy && j != nil && (j.Kind == "tools" || j.Kind == "quest" || j.Kind == "report") {
+		if j := s.Job; busy && j != nil && (j.Kind == "tools" || j.Kind == "quest" || j.Kind == "quest-remove" || j.Kind == "report") {
 			label = "Working..."
 		}
 		a := act
 		u.button("quest-btn", r, label, stSecondary, !busy, func() { u.act(a) })
 		if alt != "" {
 			aa := altAct
-			u.button("quest-alt", Rect{r.X + r.W + u.p(12), r.Y, u.p(140), r.H}, alt, stGhost, true, func() { u.act(aa) })
+			u.button("quest-alt", Rect{r.X + r.W + u.p(12), r.Y, u.p(170), r.H}, alt, stGhost, !busy, func() { u.act(aa) })
 		}
 	}
 	// headset art
@@ -1250,7 +1262,9 @@ func (u *UI) status() (title, sub string, dot Color) {
 			case "tools":
 				title = "Getting the USB tools"
 			case "quest":
-				title = "Installing on your Quest"
+				title = "Putting the screens on your Quest"
+			case "quest-remove":
+				title = "Removing from your Quest"
 			case "report":
 				title = "Making the Quest report"
 			}
@@ -1266,8 +1280,8 @@ func (u *UI) status() (title, sub string, dot Color) {
 			return "That didn't work", j.Error, cRed
 		}
 		if j.Result != "" && s.JobAgo < 30 && j.Kind != "pick" {
-			t := map[string]string{"install": "Christmas screens are on", "remove": "Removed", "quest": "Installed on your Quest",
-				"report": "Quest report saved", "tools": "USB tools are ready"}[j.Kind]
+			t := map[string]string{"install": "Christmas screens are on", "remove": "Removed", "quest": "Christmas screens are on your Quest",
+				"quest-remove": "Removed from your Quest", "report": "Quest report saved", "tools": "USB tools are ready"}[j.Kind]
 			if t == "" {
 				t = "Done"
 			}

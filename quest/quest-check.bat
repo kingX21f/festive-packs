@@ -1,8 +1,7 @@
 @echo off
-rem Is the Quest connected and allowed, and where does EchoVRCE keep its files? (only reads, changes nothing)
+rem Is the Quest connected and allowed, and is Echo VR's data there? (only reads, changes nothing)
 rem Everything it finds is also saved to quest\quest-check.txt
 setlocal
-set "Q=/sdcard/Android/media/com.readyatdawn.r15/asset_patches"
 set "OUTF=%~dp0quest-check.txt"
 call "%~dp0_common.bat" :findadb || goto :end
 call "%~dp0_common.bat" :device || goto :end
@@ -28,7 +27,7 @@ echo Looking for EchoVRCE on the headset, this takes a few seconds...
   "%ADB%" shell "grep -i -E 'patch|poster|asset|nevr.*version|runtime' /sdcard/Android/media/com.readyatdawn.r15/files/nevr-sentinel.log | head -120"
 ) > "%OUTF%" 2>&1
 "%ADB%" pull /sdcard/Android/media/com.readyatdawn.r15/files/nevr-sentinel.log "%~dp0nevr-sentinel.log" >nul 2>&1
-"%ADB%" shell "ls %Q%/manifest.json >/dev/null 2>&1 && echo yes" | find "yes" >nul && (echo EchoVRCE patch folder: found) || (echo EchoVRCE patch folder: not in the usual place - see quest-check.txt)
+"%ADB%" shell "ls /sdcard/Android/media/com.readyatdawn.r15/files/_data/*/rad15/android/manifests/48037dc70b0ecab2 >/dev/null 2>&1 && echo yes" | find "yes" >nul && (echo Echo VR data on the headset: found) || (echo Echo VR data: not found - start Echo VR on the headset once, then check again)
 echo.
 echo Saved what was found to:
 echo   %OUTF%

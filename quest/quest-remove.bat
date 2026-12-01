@@ -1,23 +1,24 @@
 @echo off
-rem Takes the Christmas screens off the Quest and gives EchoVRCE its own lobby screens back.
+rem Takes the Christmas screens off the Quest: puts Echo VR's original file list back and deletes the
+rem add-on's extra data file. Uses the backup EchoChristmasLobby.exe saved on this PC when it installed.
 setlocal
-set "P=/sdcard/Android/media/com.readyatdawn.r15/asset_patches"
-set "TMPM=%TEMP%\ecl-quest-manifest.json"
+set "APP=%LOCALAPPDATA%\EchoChristmasLobby\EchoChristmasLobby.exe"
+if not exist "%APP%" set "APP=%~dp0..\dist\EchoChristmasLobby.exe"
+if not exist "%APP%" (
+  echo EchoChristmasLobby.exe wasn't found on this PC.
+  echo Open the app, go to the Quest page and click "Remove from Quest" instead.
+  goto :end
+)
 call "%~dp0_common.bat" :findadb || goto :end
 call "%~dp0_common.bat" :device || goto :end
-"%ADB%" shell "ls -d %P%/posters_xmas >/dev/null 2>&1 && echo yes" | find "yes" >nul || (echo %MODEL% doesn't have the Christmas screens - nothing to remove.& goto :end)
 choice /c YN /m "Take the Christmas screens off %MODEL%"
 if errorlevel 2 goto :end
-"%ADB%" pull %P%/manifest.json "%TMPM%" >nul 2>&1 || (echo Couldn't read the Quest's patch list.& goto :end)
-copy /y "%TMPM%" "%TEMP%\ecl-quest-manifest.backup.json" >nul
-powershell -NoProfile -Command "$p=$env:TEMP+'\ecl-quest-manifest.json'; $t=[IO.File]::ReadAllText($p); [IO.File]::WriteAllText($p, $t.Replace('posters_xmas/','posters/'))" || (echo Couldn't edit the patch list.& goto :end)
-"%ADB%" push "%TMPM%" %P%/manifest.json >nul 2>&1 || (echo Couldn't write the patch list back - nothing was changed.& goto :end)
-"%ADB%" shell rm -rf %P%/posters_xmas
+for %%d in ("%ADB%") do set "PATH=%%~dpd;%PATH%"
+"%APP%" --do quest-remove --log "%TEMP%\ecl-quest-remove.txt"
+type "%TEMP%\ecl-quest-remove.txt" | findstr /v /b "@progress"
+del "%TEMP%\ecl-quest-remove.txt" >nul 2>&1
 echo.
-echo Done. Restart Echo VR on the headset.
-echo (A copy of the old patch list is in %TEMP%\ecl-quest-manifest.backup.json.)
-echo If EchoChristmasLobby.exe is installed on this PC, remove it there too (Settings, Remove),
-echo or it will put the screens back the next time the Quest is plugged in.
+echo If anything still looks wrong, reinstalling Echo VR on the headset also puts its own screens back.
 :end
 echo.
 pause

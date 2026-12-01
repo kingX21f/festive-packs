@@ -40,10 +40,11 @@ EchoVRCE's own screens come back exactly as they were.
 
 ## Quest: step by step
 
-> **Status:** Quest can't get the Christmas screens yet. EchoVRCE on Quest has no poster-swap system
-> like the PC version, and the only other way would be changing the game's own (checked) files,
-> which could get an account flagged, so we don't. If EchoVRCE adds poster swapping to Quest, the app
-> offers the install on its Quest page. The steps below connect your Quest so the app can check.
+> **How it works on Quest:** EchoVRCE on Quest has no screen-patch folder like the PC version, so the app
+> puts the screens into Echo VR's own data on the headset, the way texture-editor tools do. It adds one
+> data file and points Echo VR's file list at it. Only pictures change, nothing about gameplay, and
+> **Remove from Quest** puts the original file list back. On Quest the big center screen and the two
+> lounge posters change; the two slideshows stay as they are.
 
 **You need:**
 - EchoVRCE installed on the Quest, and Echo VR started on the headset at least once.
@@ -73,13 +74,19 @@ EchoVRCE's own screens come back exactly as they were.
 
 ### 3. Install
 
-- **When Quest screens are out:** click **Install on Quest**, then restart Echo VR on the headset.
-  After that, the app keeps your Quest updated whenever it's plugged in.
-- **Until then:** click **Make Quest report**. A zip file is saved to your Desktop. Send it to the add-on maker.
-  The report holds no personal data: only the headset model, the EchoVRCE version and the screen file formats.
+1. On the Quest page, click **Install on Quest**. If Echo VR is open on the headset, it closes.
+   About 10 MB is copied to the headset.
+2. Start Echo VR on the headset and go to the lobby.
+3. With the Quest still plugged in, the Quest page says whether Echo VR loaded the screens the last time it started.
 
-**To remove it from a Quest,** plug the Quest in, then click **Settings → Remove** in the app.
-Or use `quest\quest-remove.bat`, described below.
+After that, the app keeps the Quest up to date whenever it's plugged in and Echo VR isn't running on it.
+If an Echo VR update replaces the game's data, the Christmas screens go away with it. Click **Install on Quest** again.
+
+**To remove it from a Quest,** plug the Quest in and click **Remove from Quest** on the Quest page,
+or **Settings → Remove**. You can also run `quest\quest-remove.bat`, described below.
+The app keeps a copy of the headset's original file list on this PC for this, in
+`%LOCALAPPDATA%\EchoChristmasLobby\backups\quest`. If that copy is ever lost, reinstalling Echo VR on the headset
+also brings its own screens back.
 
 ---
 
@@ -94,33 +101,35 @@ They look for `adb` in these places, in order:
 
 | Script | What it does |
 |---|---|
-| `quest\quest-check.bat` | Shows whether the Quest is connected and allowed. Also shows whether EchoVRCE and its patch folder are there. |
-| `quest\quest-report.bat` | Makes the same Quest report zip as the app, on your Desktop. |
-| `quest\quest-remove.bat` | Takes the Christmas screens off the Quest and gives EchoVRCE its own screens back. |
+| `quest\quest-check.bat` | Shows whether the Quest is connected and allowed, and whether Echo VR's data is there. Changes nothing. |
+| `quest\quest-report.bat` | Makes a Quest report zip on your Desktop: headset model, Echo VR version and which data files are there. |
+| `quest\quest-remove.bat` | Takes the Christmas screens off the Quest, using the backup the app made. |
+| `quest\quest-pull-data.bat` | Copies Echo VR's Quest data to this PC (about 1.6 GB), for working on the add-on. |
 
-These are the `adb` commands the app and scripts use, if you'd rather type them yourself:
+These are the `adb` commands the app and scripts use to look around, if you'd rather type them yourself:
 
 ```bat
 :: is the headset connected and allowed? ("device" = yes, "unauthorized" = put it on and press Allow)
 adb devices
 
-:: is EchoVRCE there?
+:: is Echo VR there?
 adb shell pm list packages com.readyatdawn.r15
 
-:: EchoVRCE's patch list and its lobby posters
-adb shell ls -la /sdcard/Android/media/com.readyatdawn.r15/asset_patches
-adb shell ls -la /sdcard/Android/media/com.readyatdawn.r15/asset_patches/posters
-
-:: back up the patch list before changing anything
-adb pull /sdcard/Android/media/com.readyatdawn.r15/asset_patches/manifest.json manifest-backup.json
+:: Echo VR's data on the headset: the file lists (manifests) and the data (packages)
+adb shell ls -la /sdcard/Android/media/com.readyatdawn.r15/files/_data/*/rad15/android/manifests
+adb shell ls -la /sdcard/Android/media/com.readyatdawn.r15/files/_data/*/rad15/android/packages
 ```
 
 **How the install works:**
-1. The Christmas pictures go into `asset_patches/posters_xmas/` on the headset.
-2. In `asset_patches/manifest.json`, the entries for those screens change from `posters/<file>` to `posters_xmas/<file>`.
-3. Removing the add-on changes them back and deletes `posters_xmas`.
+1. Echo VR keeps its files in big data packages, plus a file list (`manifests/48037dc70b0ecab2`) that says where each file is.
+2. The app writes the three Christmas screens into one new package, `packages/48037dc70b0ecab2_2`,
+   as ASTC textures, the format the Quest uses, at the same size as Echo VR's own.
+3. In the file list, only the entries for those three screens point at the new package. Echo VR's own packages
+   aren't changed.
+4. A copy of the original file list stays on your PC. Removing puts it back and deletes the new package.
 
-That's all of it. Nothing else on the headset is touched.
+EchoVRCE's start-up check on the headset records a checksum of the file list, so it sees a different one while
+the screens are in.
 
 ---
 
@@ -135,6 +144,8 @@ That's all of it. Nothing else on the headset is touched.
 | A screen still looks like EchoVRCE's | EchoVRCE changed that screen. It updates when the add-on does. |
 | Quest shows *Waiting for you to allow* | Put the headset on and press **Allow** for USB debugging. |
 | Quest never shows up | Use a data cable, not a charge-only one, and check that developer mode is on. You can also try another USB port. |
+| Quest screens went away after an Echo VR update | The update replaced the game's data. Click **Install on Quest** again. |
+| Echo VR on the Quest acts up after installing | Click **Remove from Quest**. That puts Echo VR's own files back. |
 | Something else | In the app, click **Settings → Open log**, and send the log to the add-on maker. |
 
 ---

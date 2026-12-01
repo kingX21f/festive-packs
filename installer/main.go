@@ -5,13 +5,12 @@
 // --uninstall      : remove everything.
 // --source <url|path to latest.json>, --game <EchoVRCE folder> : overrides (testing / unusual installs).
 //
-// It only ever touches EchoVRCE's asset-patch list (bin\win10\asset_patches\manifest.json) and its own
-// files in asset_patches\posters_xmas. EchoVRCE's own posters are never modified.
+// On PC it only ever touches EchoVRCE's asset-patch list (bin\win10\asset_patches\manifest.json) and its
+// own files in asset_patches\posters_xmas. EchoVRCE's own posters are never modified.
+// On Quest (no asset patches there) see quest.go.
 package main
 
 import (
-	"archive/zip"
-	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
@@ -23,7 +22,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -33,7 +31,7 @@ import (
 	"time"
 )
 
-var appVersion = "1.3.1"
+var appVersion = "1.4.0"
 
 // urlSlot is filled in by tools/publish.py when it publishes a release (it overwrites the '#'s in the
 // exe with the GitHub address), so the installer never has to be rebuilt to point at a repo.
@@ -47,11 +45,9 @@ func defaultSource() string {
 }
 
 const (
-	appName      = "EchoChristmasLobby"
-	taskName     = "EchoChristmasLobby Updater"
-	questPackage = "com.readyatdawn.r15"
-	questPatches = "/sdcard/Android/media/com.readyatdawn.r15/asset_patches"
-	xmasFolder   = "posters_xmas"
+	appName    = "EchoChristmasLobby"
+	taskName   = "EchoChristmasLobby Updater"
+	xmasFolder = "posters_xmas"
 )
 
 // ---------------------------------------------------------------- data
@@ -72,6 +68,7 @@ type FileEntry struct {
 	Base     Base   `json:"base"`
 	Label    string `json:"label,omitempty"`
 	Preview  string `json:"preview,omitempty"`
+	Name     string `json:"name,omitempty"` // Quest: the game's file name hash
 }
 
 func (e FileEntry) name() string {
@@ -100,7 +97,7 @@ type Latest struct {
 	Published string         `json:"published"`
 	Repo      string         `json:"repo"`
 	PC        *Platform      `json:"pc"`
-	Quest     *Platform      `json:"quest"`
+	QuestData *QuestData     `json:"quest_data"`
 	Installer *InstallerInfo `json:"installer"`
 	base      string         // where latest.json came from (to resolve relative URLs)
 }
@@ -111,11 +108,11 @@ type Target struct {
 }
 
 type State struct {
-	PC        map[string]*Target `json:"pc"` // key: game folder
-	Quest     *Target            `json:"quest,omitempty"`
-	Extra     []string           `json:"extra_games,omitempty"` // folders picked by hand
-	LastCheck string             `json:"last_check"`
-	Source    string             `json:"source,omitempty"`
+	PC        map[string]*Target     `json:"pc"`                    // key: game folder
+	QuestData map[string]*QuestState `json:"quest_data,omitempty"`  // key: headset serial
+	Extra     []string               `json:"extra_games,omitempty"` // folders picked by hand
+	LastCheck string                 `json:"last_check"`
+	Source    string                 `json:"source,omitempty"`
 }
 
 // ---------------------------------------------------------------- logging
@@ -633,12 +630,20 @@ func runUpdate(src, game string, interactive bool) (int, error) {
 			done++
 		}
 	}
-	if st.Quest != nil { // keep a Quest that was set up in sync when it's plugged in
+	// keep a Quest that was set up in sync while it's plugged in (never while Echo VR runs on it)
+	if len(st.QuestData) > 0 && l.QuestData != nil && len(l.QuestData.Files) > 0 {
 		if adb := findAdb(false); adb != "" {
 			if serial, _ := questDevice(adb); serial != "" {
-				say("Quest: updating over USB")
-				if err := applyQuest(adb, l, st); err != nil {
-					say("  Quest: %v", err)
+				if qs := st.QuestData[serial]; qs != nil && qs.Version != l.Version {
+					switch {
+					case questGameRunning(adb):
+						say("Quest: Echo VR is running on the headset - updating it later")
+					case questStatus(adb, serial, st).State == "on":
+						say("Quest: updating over USB")
+						if err := applyQuest(adb, serial, l, st); err != nil {
+							say("  Quest: %v", err)
+						}
+					}
 				}
 			}
 		}
@@ -700,255 +705,6 @@ func selfUpdate(l *Latest) {
 	if err := os.WriteFile(exe, b, 0o755); err != nil {
 		_ = os.Rename(exe+".old", exe)
 	}
-}
-
-// ---------------------------------------------------------------- Quest (USB / adb)
-
-func findAdb(allowDownload bool) string {
-	if p, err := exec.LookPath("adb"); err == nil {
-		return p
-	}
-	var cands []string
-	if a := os.Getenv("APPDATA"); a != "" {
-		cands = append(cands, filepath.Join(a, "SideQuest", "platform-tools", "adb.exe"))
-	}
-	if la := os.Getenv("LOCALAPPDATA"); la != "" {
-		cands = append(cands, filepath.Join(la, "Android", "Sdk", "platform-tools", "adb.exe"))
-	}
-	cands = append(cands, filepath.Join(stateDir(), "platform-tools", "adb.exe"))
-	for _, c := range cands {
-		if exists(c) {
-			return c
-		}
-	}
-	if !allowDownload || runtime.GOOS != "windows" {
-		return ""
-	}
-	say("Downloading Android platform-tools (adb) from Google...")
-	r, err := openURL("https://dl.google.com/android/repository/platform-tools-latest-windows.zip")
-	if err != nil {
-		say("  %v", err)
-		return ""
-	}
-	b, err := io.ReadAll(io.LimitReader(r, 200<<20))
-	r.Close()
-	if err != nil {
-		return ""
-	}
-	zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
-	if err != nil {
-		return ""
-	}
-	for _, f := range zr.File {
-		if strings.HasSuffix(f.Name, "/") || strings.Contains(f.Name, "..") {
-			continue
-		}
-		dst := filepath.Join(stateDir(), filepath.FromSlash(f.Name))
-		_ = os.MkdirAll(filepath.Dir(dst), 0o755)
-		rc, err := f.Open()
-		if err != nil {
-			continue
-		}
-		out, err := os.Create(dst)
-		if err == nil {
-			_, _ = io.Copy(out, rc)
-			out.Close()
-		}
-		rc.Close()
-	}
-	p := filepath.Join(stateDir(), "platform-tools", "adb.exe")
-	if exists(p) {
-		return p
-	}
-	return ""
-}
-
-func adbRun(adb string, args ...string) (string, error) {
-	cmd := exec.Command(adb, args...)
-	hideWindow(cmd)
-	out, err := cmd.CombinedOutput()
-	return string(out), err
-}
-
-func questDevice(adb string) (serial, problem string) {
-	out, _ := adbRun(adb, "devices")
-	for _, line := range strings.Split(out, "\n") {
-		f := strings.Fields(line)
-		if len(f) == 2 && f[0] != "List" {
-			switch f[1] {
-			case "device":
-				return f[0], ""
-			case "unauthorized":
-				problem = "put the headset on and allow USB debugging for this PC"
-			default:
-				problem = "headset state: " + f[1]
-			}
-		}
-	}
-	if problem == "" {
-		problem = "no headset found - plug it in with USB and turn on developer mode"
-	}
-	return "", problem
-}
-
-func remoteExists(adb, p string) bool {
-	out, _ := adbRun(adb, "shell", "ls "+shq(p)+" >/dev/null 2>&1 && echo yes")
-	return strings.Contains(out, "yes")
-}
-
-func shq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
-
-func remoteBaseMatches(adb, p string, b Base) (bool, string) {
-	out, err := adbRun(adb, "shell", "stat -c %s "+shq(p))
-	if err != nil {
-		return false, "EchoVRCE's original is missing on the Quest"
-	}
-	size, _ := strconv.ParseInt(strings.TrimSpace(out), 10, 64)
-	if b.Size != 0 && size != b.Size {
-		return false, "EchoVRCE changed this screen"
-	}
-	if b.SHA != "" {
-		out, _ := adbRun(adb, "shell", "sha256sum "+shq(p))
-		if f := strings.Fields(out); len(f) == 0 || f[0] != b.SHA {
-			return false, "EchoVRCE changed this screen"
-		}
-	}
-	if b.HeaderSHA != "" {
-		cmd := exec.Command(adb, "exec-out", "head -c 148 "+shq(p))
-		hideWindow(cmd)
-		head, _ := cmd.Output()
-		if sha256Bytes(head[:min(len(head), ddsHeaderLen(head))]) != b.HeaderSHA {
-			return false, "EchoVRCE changed this screen's format"
-		}
-	}
-	return true, ""
-}
-
-func applyQuest(adb string, l *Latest, st *State) error {
-	if !remoteExists(adb, questPatches+"/manifest.json") {
-		return errors.New("EchoVRCE's patch folder isn't on this Quest (is EchoVRCE installed and started once?)")
-	}
-	if l.Quest == nil || len(l.Quest.Files) == 0 {
-		return errors.New("Quest screens aren't published yet - the PC part is installed. Run 'Quest report' and send it to the add-on maker")
-	}
-	tmp, _ := os.MkdirTemp("", "ecl")
-	defer os.RemoveAll(tmp)
-	local := filepath.Join(tmp, "manifest.json")
-	if out, err := adbRun(adb, "pull", questPatches+"/manifest.json", local); err != nil {
-		return fmt.Errorf("couldn't read the Quest's patch list: %s", strings.TrimSpace(out))
-	}
-	manB, _ := os.ReadFile(local)
-	bk := filepath.Join(stateDir(), "backups", "quest")
-	if !exists(filepath.Join(bk, "manifest.json")) && !strings.Contains(string(manB), `"`+xmasFolder+`/`) {
-		_ = os.MkdirAll(bk, 0o755)
-		_ = os.WriteFile(filepath.Join(bk, "manifest.json"), manB, 0o644)
-	}
-	man := string(manB)
-	if st.Quest == nil {
-		st.Quest = &Target{Applied: map[string]string{}}
-	}
-	_, _ = adbRun(adb, "shell", "mkdir -p "+shq(questPatches+"/"+xmasFolder))
-	n := 0
-	for _, e := range l.Quest.Files {
-		ref, xref := `"posters/`+e.Slot+`"`, `"`+xmasFolder+`/`+e.Slot+`"`
-		if !strings.Contains(man, ref) && !strings.Contains(man, xref) {
-			continue
-		}
-		if ok, why := remoteBaseMatches(adb, questPatches+"/posters/"+e.Slot, e.Base); !ok {
-			say("  %s: %s - keeping EchoVRCE's", e.Slot, why)
-			man = strings.ReplaceAll(man, xref, ref)
-			continue
-		}
-		i, n, label := len(st.Quest.Applied), len(l.Quest.Files), e.name()
-		src, err := getFile(l, e, func(f float64) { reportProgress(i, n, f, label) })
-		if err != nil {
-			say("  %s: %v", e.name(), err)
-			continue
-		}
-		if out, err := adbRun(adb, "push", src, questPatches+"/"+xmasFolder+"/"+e.Slot); err != nil {
-			say("  %s: push failed: %s", e.Slot, strings.TrimSpace(out))
-			continue
-		}
-		man = strings.ReplaceAll(man, ref, xref)
-		st.Quest.Applied[e.Slot] = e.SHA256
-		n++
-	}
-	if man != string(manB) {
-		_ = os.WriteFile(local, []byte(man), 0o644)
-		if out, err := adbRun(adb, "push", local, questPatches+"/manifest.json"); err != nil {
-			return fmt.Errorf("couldn't update the Quest's patch list: %s", strings.TrimSpace(out))
-		}
-	}
-	st.Quest.Version = l.Version
-	say("  Quest: %d Christmas screen(s) on - restart Echo VR on the headset", n)
-	return nil
-}
-
-func uninstallQuest(adb string, st *State) error {
-	tmp, _ := os.MkdirTemp("", "ecl")
-	defer os.RemoveAll(tmp)
-	local := filepath.Join(tmp, "manifest.json")
-	if _, err := adbRun(adb, "pull", questPatches+"/manifest.json", local); err == nil {
-		b, _ := os.ReadFile(local)
-		man := strings.ReplaceAll(string(b), `"`+xmasFolder+`/`, `"posters/`)
-		if man != string(b) {
-			_ = os.WriteFile(local, []byte(man), 0o644)
-			if out, err := adbRun(adb, "push", local, questPatches+"/manifest.json"); err != nil {
-				return fmt.Errorf("couldn't restore the Quest's patch list: %s", strings.TrimSpace(out))
-			}
-		}
-	}
-	_, _ = adbRun(adb, "shell", "rm -rf "+shq(questPatches+"/"+xmasFolder))
-	st.Quest = nil
-	return nil
-}
-
-// questReport saves what's needed to build Quest screens (no personal data) into a zip on the Desktop.
-func questReport(adb string) (string, error) {
-	home, _ := os.UserHomeDir()
-	dir := filepath.Join(home, "Desktop")
-	if !exists(dir) {
-		dir = home
-	}
-	name := "EchoChristmasLobby-quest-report-" + time.Now().Format("20060102-150405")
-	zpath := filepath.Join(dir, name+".zip")
-	zf, err := os.Create(zpath)
-	if err != nil {
-		return "", err
-	}
-	defer zf.Close()
-	zw := zip.NewWriter(zf)
-	defer zw.Close()
-	add := func(n string, b []byte) {
-		w, _ := zw.Create(name + "/" + n)
-		_, _ = w.Write(b)
-	}
-	info := ""
-	for _, c := range []string{"getprop ro.product.model", "getprop ro.build.version.release",
-		"dumpsys package " + questPackage + " | grep -m2 -E 'versionName|versionCode'",
-		"ls -la " + shq(questPatches), "ls -la " + shq(questPatches+"/posters"),
-		"ls -la /sdcard/Android/media/" + questPackage + "/files/_data/*/rad15/android/manifests 2>/dev/null"} {
-		out, _ := adbRun(adb, "shell", c)
-		info += "$ " + c + "\n" + out + "\n"
-	}
-	add("info.txt", []byte(info))
-	tmp, _ := os.MkdirTemp("", "ecl")
-	defer os.RemoveAll(tmp)
-	if _, err := adbRun(adb, "pull", questPatches+"/manifest.json", filepath.Join(tmp, "m.json")); err == nil {
-		b, _ := os.ReadFile(filepath.Join(tmp, "m.json"))
-		add("manifest.json", b)
-	}
-	out, _ := adbRun(adb, "shell", "ls "+shq(questPatches+"/posters"))
-	for _, f := range strings.Fields(out) {
-		p := questPatches + "/posters/" + f
-		cmd := exec.Command(adb, "exec-out", "head -c 4096 "+shq(p))
-		hideWindow(cmd)
-		head, _ := cmd.Output()
-		add("posters/"+f+".head", head)
-		s, _ := adbRun(adb, "shell", "stat -c %s "+shq(p)+"; sha256sum "+shq(p))
-		add("posters/"+f+".info", []byte(s))
-	}
-	return zpath, nil
 }
 
 // ---------------------------------------------------------------- install / uninstall
@@ -1013,20 +769,24 @@ func uninstallAll(game string) (everything bool, err error) {
 		}
 		say("PC %s: EchoVRCE's own screens are back", r)
 	}
-	if st.Quest != nil {
+	if len(st.QuestData) > 0 {
 		adb := findAdb(false)
 		serial, problem := "", "USB tools (adb) are missing"
 		if adb != "" {
 			serial, problem = questDevice(adb)
 		}
-		if serial == "" {
-			say("The Quest still has the Christmas screens (%s). Plug it in and remove again to finish.", problem)
+		if serial != "" && st.QuestData[serial] != nil {
+			if err := uninstallQuest(adb, serial, st); err != nil {
+				return false, fmt.Errorf("Quest: %w", err)
+			}
+		}
+		if len(st.QuestData) > 0 {
+			if serial != "" {
+				problem = "it's a different headset than the one plugged in"
+			}
+			say("A Quest still has the Christmas screens (%s). Plug it in and remove again to finish.", problem)
 			return false, nil
 		}
-		if err := uninstallQuest(adb, st); err != nil {
-			return false, fmt.Errorf("Quest: %w", err)
-		}
-		say("Quest: EchoVRCE's own screens are back")
 	}
 	removeSchedule()
 	unregisterUninstaller()
@@ -1038,7 +798,7 @@ func uninstallAll(game string) (everything bool, err error) {
 func main() {
 	upd := flag.Bool("update", false, "check for updates and apply them (what the hourly task runs)")
 	q := flag.Bool("quiet", false, "no output")
-	do := flag.String("do", "", "run one action without a window: install | remove | quest-install")
+	do := flag.String("do", "", "run one action without a window: install | remove | quest-install | quest-remove")
 	logTo := flag.String("log", "", "write the action's log here (used by the window)")
 	un := flag.Bool("uninstall", false, "open the window ready to remove the add-on")
 	src := flag.String("source", "", "latest.json URL or path (default: the add-on's GitHub; 'default' to reset)")
@@ -1116,6 +876,25 @@ func runAction(action, source, game string) error {
 	case "remove":
 		_, err := uninstallAll(game)
 		return err
+	case "quest-install", "quest-remove":
+		adb := findAdb(false)
+		if adb == "" {
+			return errors.New("the USB tools (adb) aren't set up - open the app's Quest page first")
+		}
+		serial, problem := questDevice(adb)
+		if serial == "" {
+			return errors.New(problem)
+		}
+		st := loadState()
+		defer st.save()
+		if action == "quest-remove" {
+			return uninstallQuest(adb, serial, st)
+		}
+		l, err := fetchLatest(source)
+		if err != nil {
+			return err
+		}
+		return applyQuest(adb, serial, l, st)
 	}
 	return fmt.Errorf("unknown action %q", action)
 }

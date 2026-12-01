@@ -28,12 +28,16 @@ type jobState struct {
 }
 
 type questInfo struct {
-	Tools    bool   `json:"tools"`    // adb available
-	State    string `json:"state"`    // none | unauthorized | connected | offline
-	Model    string `json:"model"`    // e.g. Quest 3
-	Game     bool   `json:"game"`     // Echo VR is installed on the headset
-	EchoVRCE bool   `json:"echovrce"` // EchoVRCE's patch folder exists on the headset
-	serial   string
+	Tools   bool   `json:"tools"`   // adb available
+	State   string `json:"state"`   // none | unauthorized | connected | offline
+	Model   string `json:"model"`   // e.g. Quest 3
+	Game    bool   `json:"game"`    // Echo VR is installed on the headset
+	Data    bool   `json:"data"`    // Echo VR's data is on the headset (it was started once)
+	Xmas    string `json:"xmas"`    // Christmas screens: "", on, off, gone (Echo VR's data changed since)
+	XmasVer string `json:"xmasVer"` // version on the headset
+	Started string `json:"started"` // last start with our data: "", ok, or what EchoVRCE reported
+	serial  string
+	checked time.Time
 }
 
 type app struct {
@@ -53,7 +57,7 @@ type app struct {
 	autoOn    bool
 	removed   bool
 	installs  []installView
-	stQuest   *Target
+	questAt   time.Time // forces a fresh Quest status check
 	lastCheck string
 	refreshed bool
 	rootsAt   time.Time
@@ -77,28 +81,26 @@ type installView struct {
 }
 
 type statusView struct {
-	App          string        `json:"app"`
-	Name         string        `json:"name"`
-	Version      string        `json:"version"`
-	Published    string        `json:"published"`
-	Screens      []screenView  `json:"screens"`
-	QuestReady   bool          `json:"questReady"`
-	LatestErr    string        `json:"latestErr"`
-	Fetching     bool          `json:"fetching"`
-	Installs     []installView `json:"installs"`
-	EchoRunning  bool          `json:"echoRunning"`
-	AutoUpdate   bool          `json:"autoUpdate"`
-	Quest        questInfo     `json:"quest"`
-	QuestOn      bool          `json:"questOn"`
-	QuestVersion string        `json:"questVersion"`
-	Job          *jobState     `json:"job"`
-	Windows      bool          `json:"windows"`
-	LastCheck    string        `json:"lastCheck"`
-	Repo         string        `json:"repo"`
-	Source       string        `json:"source"`
-	Ready        bool          `json:"ready"`
-	Busy         bool          `json:"busy"`
-	JobAgo       float64       `json:"jobAgo"`
+	App         string        `json:"app"`
+	Name        string        `json:"name"`
+	Version     string        `json:"version"`
+	Published   string        `json:"published"`
+	Screens     []screenView  `json:"screens"`
+	QuestReady  bool          `json:"questReady"`
+	LatestErr   string        `json:"latestErr"`
+	Fetching    bool          `json:"fetching"`
+	Installs    []installView `json:"installs"`
+	EchoRunning bool          `json:"echoRunning"`
+	AutoUpdate  bool          `json:"autoUpdate"`
+	Quest       questInfo     `json:"quest"`
+	Job         *jobState     `json:"job"`
+	Windows     bool          `json:"windows"`
+	LastCheck   string        `json:"lastCheck"`
+	Repo        string        `json:"repo"`
+	Source      string        `json:"source"`
+	Ready       bool          `json:"ready"`
+	Busy        bool          `json:"busy"`
+	JobAgo      float64       `json:"jobAgo"`
 }
 
 func (v statusView) anyOnPC() bool {
@@ -110,7 +112,7 @@ func (v statusView) anyOnPC() bool {
 	return false
 }
 
-func (v statusView) anyOn() bool { return v.anyOnPC() || v.QuestOn }
+func (v statusView) anyOn() bool { return v.anyOnPC() || v.Quest.Xmas == "on" }
 
 func (v statusView) updateReady() bool {
 	if v.Version == "" {
@@ -171,7 +173,7 @@ func (a *app) refresh(force bool) {
 	if force || roots == nil || time.Since(at) > 15*time.Second {
 		a.roots, a.rootsAt = roots, time.Now()
 	}
-	a.installs, a.stQuest, a.lastCheck, a.refreshed = iv, st.Quest, st.LastCheck, true
+	a.installs, a.lastCheck, a.refreshed = iv, st.LastCheck, true
 	a.mu.Unlock()
 }
 
@@ -198,10 +200,7 @@ func (a *app) snapshot() statusView {
 				v.Screens = append(v.Screens, screenView{e.Slot, e.name(), e.Preview != ""})
 			}
 		}
-		v.QuestReady = l.Quest != nil && len(l.Quest.Files) > 0
-	}
-	if a.stQuest != nil {
-		v.QuestOn, v.QuestVersion = len(a.stQuest.Applied) > 0, a.stQuest.Version
+		v.QuestReady = l.QuestData != nil && len(l.QuestData.Files) > 0
 	}
 	if a.job != nil {
 		j := *a.job
@@ -282,17 +281,29 @@ func (a *app) pollQuest(adb string) {
 		}
 		if q.State == "connected" {
 			a.mu.Lock()
-			prev := a.quest
+			prev, force := a.quest, a.questAt
 			a.mu.Unlock()
-			if prev.serial == q.serial && prev.Model != "" {
-				q.Model, q.Game = prev.Model, prev.Game
+			same := prev.serial == q.serial && prev.Model != ""
+			if same && time.Since(prev.checked) < 20*time.Second && prev.checked.After(force) {
+				q.Model, q.Game, q.Data, q.Xmas, q.XmasVer, q.Started, q.checked =
+					prev.Model, prev.Game, prev.Data, prev.Xmas, prev.XmasVer, prev.Started, prev.checked
 			} else {
-				m, _ := adbRun(adb, "shell", "getprop ro.product.model")
-				q.Model = strings.TrimSpace(m)
+				if same {
+					q.Model = prev.Model
+				} else {
+					m, _ := adbRun(adb, "shell", "getprop ro.product.model")
+					q.Model = strings.TrimSpace(m)
+				}
 				p, _ := adbRun(adb, "shell", "pm list packages "+questPackage)
 				q.Game = strings.Contains(p, questPackage)
+				if q.Game {
+					_, _, err := questDataDir(adb, "48037dc70b0ecab2")
+					q.Data = err == nil
+					x := questStatus(adb, q.serial, loadState())
+					q.Xmas, q.XmasVer, q.Started = x.State, x.Version, x.Started
+				}
+				q.checked = time.Now()
 			}
-			q.EchoVRCE = remoteExists(adb, questPatches+"/manifest.json")
 		}
 	}
 	a.mu.Lock()
@@ -479,7 +490,7 @@ func (a *app) action(name string) (any, error) {
 			if a.needsAdmin() {
 				if err = a.elevated(j, "remove"); err == nil {
 					st := loadState()
-					all = len(st.PC) == 0 && st.Quest == nil
+					all = len(st.PC) == 0 && len(st.QuestData) == 0
 					if all { // the helper ran as admin; take the schedule and Apps entry away here too
 						removeSchedule()
 						unregisterUninstaller()
@@ -544,43 +555,49 @@ func (a *app) action(name string) (any, error) {
 			j.Result = "USB tools are ready."
 			return nil
 		})
-	case "quest-install":
-		return nil, a.startJob("quest", func(j *jobState) error {
+	case "quest-install", "quest-remove", "quest-report":
+		kind := map[string]string{"quest-install": "quest", "quest-remove": "quest-remove", "quest-report": "report"}[name]
+		return nil, a.startJob(kind, func(j *jobState) error {
+			defer func() {
+				a.mu.Lock()
+				a.questAt = time.Now()
+				a.mu.Unlock()
+			}()
 			if adb == "" {
 				return errors.New("The USB tools (adb) aren't set up yet.")
 			}
-			if serial, problem := questDevice(adb); serial == "" {
-				return errors.New(problem)
-			}
-			l, err := fetchLatest(source)
-			if err != nil {
-				return err
+			serial, problem := questDevice(adb)
+			if serial == "" {
+				return errors.New(strings.ToUpper(problem[:1]) + problem[1:] + ".")
 			}
 			st := loadState()
-			err = applyQuest(adb, l, st)
-			st.save()
-			if err != nil {
-				return err
+			defer st.save()
+			switch name {
+			case "quest-install":
+				l, err := fetchLatest(source)
+				if err != nil {
+					return err
+				}
+				if err := applyQuest(adb, serial, l, st); err != nil {
+					return err
+				}
+				st.save()
+				enableAutoUpdate()
+				j.Result = "Start Echo VR on the headset and go to the lobby."
+			case "quest-remove":
+				if err := uninstallQuest(adb, serial, st); err != nil {
+					return err
+				}
+				j.Result = "Echo VR's own screens are back on the headset."
+			default:
+				say("Reading the headset's setup...")
+				p, err := questReport(adb, serial, st)
+				if err != nil {
+					return err
+				}
+				j.Path = p
+				j.Result = "Saved " + filepath.Base(p) + " to your Desktop."
 			}
-			enableAutoUpdate()
-			j.Result = "Restart Echo VR on the headset to see them."
-			return nil
-		})
-	case "quest-report":
-		return nil, a.startJob("report", func(j *jobState) error {
-			if adb == "" {
-				return errors.New("The USB tools (adb) aren't set up yet.")
-			}
-			if serial, problem := questDevice(adb); serial == "" {
-				return errors.New(problem)
-			}
-			say("Reading the Quest's screen formats...")
-			p, err := questReport(adb)
-			if err != nil {
-				return err
-			}
-			j.Path = p
-			j.Result = "Saved " + filepath.Base(p) + " to your Desktop. Send it to the add-on maker."
 			return nil
 		})
 	case "auto-on":

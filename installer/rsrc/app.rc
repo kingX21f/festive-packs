@@ -1,8 +1,8 @@
 1 ICON "../assets/icon.ico"
 1 24 "app.manifest"
 1 VERSIONINFO
-FILEVERSION 1,3,1,0
-PRODUCTVERSION 1,3,1,0
+FILEVERSION 1,4,0,0
+PRODUCTVERSION 1,4,0,0
 FILEFLAGSMASK 0x3F
 FILEFLAGS 0x0
 FILEOS 0x40004
@@ -15,12 +15,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Echo VR community"
       VALUE "FileDescription", "Echo VR Christmas Lobby"
-      VALUE "FileVersion", "1.3.1"
+      VALUE "FileVersion", "1.4.0"
       VALUE "InternalName", "EchoChristmasLobby"
       VALUE "LegalCopyright", "Echo VR community add-on"
       VALUE "OriginalFilename", "EchoChristmasLobby.exe"
       VALUE "ProductName", "Echo VR Christmas Lobby"
-      VALUE "ProductVersion", "1.3.1"
+      VALUE "ProductVersion", "1.4.0"
     END
   END
   BLOCK "VarFileInfo"

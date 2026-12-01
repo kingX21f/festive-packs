@@ -33,10 +33,23 @@ sys.path.insert(0, HERE)
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
-from evrtheme import dds, xmas  # noqa: E402
+from evrtheme import astc, dds, xmas  # noqa: E402
 
 FRAME_BOX = (0.016, 0.03, 0.87, 0.97)
 SCHEMA = 1
+
+# Echo VR on Quest keeps these screens as ASTC textures inside its data (no patch folder there).
+# Sizes/blocks/mip counts are the game's own (from its texture info), so ours drop in place.
+QUEST = {
+    "manifest": "48037dc70b0ecab2",
+    "type": "489bb35d53ca50e9",
+    "slots": {
+        "news.dds": {"name": "4bc2590a55dc5b9e", "width": 2048, "height": 1024, "block": 8, "mips": 12},
+        "poster_a.dds": {"name": "2dfe2e7610506f03", "width": 1024, "height": 1024, "block": 8, "mips": 11},
+        "poster_b.dds": {"name": "3fa6d25bc24a7b01", "width": 4096, "height": 2048, "block": 4, "mips": 1},
+    },
+}
+ASTC_ENCODER = 1  # bump when astc.py's output changes, so Quest files get rebuilt
 
 
 def sha256(b):
@@ -88,10 +101,11 @@ def make_preview(rgba):
 
 
 def build_slot(base, spec, addon_dir, log):
-    """-> (bytes, base_check, preview_jpeg) or (None, None, None) for mode keep."""
+    """-> (bytes, base_check, preview_jpeg, picture) or (None, None, None, None) for mode keep.
+    picture is the finished RGBA screen when the texture holds a single picture (used for Quest)."""
     mode = spec.get("mode", "keep")
     if mode == "keep":
-        return None, None, None
+        return None, None, None, None
     info = dds.parse_dds(base)
     if info.fmt not in dds.ENCODABLE or info.cubemap or info.depth > 1:
         raise ValueError(f"unsupported texture {info}")
@@ -132,7 +146,26 @@ def build_slot(base, spec, addon_dir, log):
         check = {"size": len(base), "header_sha256": sha256(base[:info.data_offset])}
     else:  # framed/decorate reuse EchoVRCE's pixels -> needs their exact file
         check = {"size": len(base), "sha256": sha256(base)}
-    return bytes(out), check, (make_preview(preview[1]) if preview else None)
+    picture = preview[1] if (preview and info.array_size == 1) else None
+    return bytes(out), check, (make_preview(preview[1]) if preview else None), picture
+
+
+def build_quest(slot, picture, label, prev_entry, here, force, rel_dir, asset_url):
+    """Quest ASTC version of one screen -> (entry, uploaded_file_or_None)."""
+    spec = QUEST["slots"][slot]
+    key = sha256(np.ascontiguousarray(picture, dtype=np.uint8).tobytes() +
+                 json.dumps(spec, sort_keys=True).encode() + b"astc%d" % ASTC_ENCODER)
+    if prev_entry and prev_entry.get("src") == key and prev_entry["url"].startswith(here) and not force:
+        return dict(prev_entry, label=label), None
+    b = spec["block"]
+    data, _ = astc.encode_texture(picture, spec["width"], spec["height"], b, b, spec["mips"])
+    gz = gzip.compress(data, 6, mtime=0)
+    gz_name = "quest_" + slot.rsplit(".", 1)[0] + ".astc.gz"
+    open(os.path.join(rel_dir, gz_name), "wb").write(gz)
+    entry = {"slot": slot, "label": label, "name": spec["name"], "sha256": sha256(data), "size": len(data),
+             "gz_sha256": sha256(gz), "gz_size": len(gz), "url": asset_url(gz_name), "base": {"size": len(data)},
+             "src": key}
+    return entry, gz_name
 
 
 def next_version(prev):
@@ -384,6 +417,7 @@ def main():
     src_record = latest_path if os.path.exists(latest_path) else (old_record if not a.local and os.path.exists(old_record) else None)
     prev = json.load(open(src_record, encoding="utf-8")) if src_record else None
     prev_files = {f["slot"]: f for f in (prev or {}).get("pc", {}).get("files", [])}
+    prev_quest = {f["slot"]: f for f in ((prev or {}).get("quest_data") or {}).get("files", [])}
     version = a.version or next_version(prev and prev.get("version"))
     if a.local:
         rel_dir = os.path.join(ROOT, "release", f"v{version}")
@@ -397,18 +431,28 @@ def main():
     # files published somewhere else (an older layout or another repo) get published again
     here = "release/" if a.local else raw
 
-    files, uploads, changed = [], [], 0
+    files, quest_files, uploads, changed = [], [], [], 0
     for slot, spec in content["slots"].items():
         print(f"  {slot}: {spec.get('label', '')} ({spec.get('mode')})")
         src = os.path.join(posters, slot)
         if not os.path.exists(src):
             print("    not in this EchoVRCE version - skipped")
             continue
-        data, check, preview = build_slot(open(src, "rb").read(), spec, os.path.join(ROOT, "addon"), print)
+        data, check, preview, picture = build_slot(open(src, "rb").read(), spec, os.path.join(ROOT, "addon"), print)
         if data is None:
             continue
         digest = sha256(data)
         label = spec.get("label", slot)
+        if picture is not None and slot in QUEST["slots"]:
+            print("    Quest version...", end="", flush=True)
+            q_entry, q_new = build_quest(slot, picture, label, prev_quest.get(slot), here, a.force, rel_dir, asset_url)
+            quest_files.append(q_entry)
+            if q_new:
+                uploads.append(q_new)
+                changed += 1
+                print(f" built ({q_entry['gz_size'] / 1e6:.1f} MB download)")
+            else:
+                print(" unchanged")
         old = prev_files.get(slot)
         if (old and old["sha256"] == digest and old.get("base") == check and not a.force
                 and old["url"].startswith(here) and old.get("preview", here).startswith(here)):
@@ -441,6 +485,7 @@ def main():
     for slot in removed:
         print(f"  {slot}: back to EchoVRCE's own screen")
     changed += len(removed)
+    changed += len([s_ for s_ in prev_quest if s_ not in {f["slot"] for f in quest_files}])
 
     latest = {
         "schema": SCHEMA,
@@ -449,7 +494,7 @@ def main():
         "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repo": owner_repo,
         "pc": {"target": "bin/win10/asset_patches", "folder": "posters_xmas", "files": files},
-        "quest": (prev or {}).get("quest"),
+        "quest_data": {"manifest": QUEST["manifest"], "type": QUEST["type"], "files": quest_files} if quest_files else None,
         "installer": (prev or {}).get("installer"),
     }
 
@@ -502,7 +547,7 @@ def main():
     with open(latest_path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(latest, fh, indent=2)
     used = {u.split("/screens/", 1)[1].split("/")[0]
-            for f in files for u in (f["url"], f.get("preview", "")) if "/screens/" in u}
+            for f in files + quest_files for u in (f["url"], f.get("preview", "")) if "/screens/" in u}
     for d in os.listdir(screens_dir):
         if d.startswith("v") and d not in used and os.path.isdir(os.path.join(screens_dir, d)):
             shutil.rmtree(os.path.join(screens_dir, d), ignore_errors=True)

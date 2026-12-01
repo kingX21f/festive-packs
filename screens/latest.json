@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Echo VR Christmas Lobby",
-  "version": "2026.11.30.3",
-  "published": "2026-12-01T07:13:52Z",
+  "version": "2026.12.1",
+  "published": "2026-12-01T08:35:19Z",
   "repo": "kingX21f/festive-packs",
   "pc": {
     "target": "bin/win10/asset_patches",
@@ -80,10 +80,57 @@
       }
     ]
   },
-  "quest": null,
+  "quest_data": {
+    "manifest": "48037dc70b0ecab2",
+    "type": "489bb35d53ca50e9",
+    "files": [
+      {
+        "slot": "news.dds",
+        "label": "Big center screen",
+        "name": "4bc2590a55dc5b9e",
+        "sha256": "884085444b29968db78e9e423c6643b93462f7ca918b864f9a2b7cd46f5ee2bd",
+        "size": 699104,
+        "gz_sha256": "b3e940c15a5361961565dc7a4cc19eb4c4107a14a379433063b7f3fd039b4f83",
+        "gz_size": 354659,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_news.astc.gz",
+        "base": {
+          "size": 699104
+        },
+        "src": "da45c1831d38f758ca421b5d1300c0b82357f210d74be8daee67ef16ecc6556d"
+      },
+      {
+        "slot": "poster_a.dds",
+        "label": "Square Echo VR Lounge poster",
+        "name": "2dfe2e7610506f03",
+        "sha256": "64b053e2092a431e29207a54e72c11b8d30006da624425f23821dde6e4907e54",
+        "size": 349568,
+        "gz_sha256": "82db09f38867b80022cfcd6894cc71d0f220f8b77b5b94d6c48b7cf69ba47df3",
+        "gz_size": 185046,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_poster_a.astc.gz",
+        "base": {
+          "size": 349568
+        },
+        "src": "73c6e551fc90d48181b25904aca12471dcbb16cfdafb849a70672fd905e84e6a"
+      },
+      {
+        "slot": "poster_b.dds",
+        "label": "Framed Echo VR Lounge ad",
+        "name": "3fa6d25bc24a7b01",
+        "sha256": "fb140b0b3af07884c673a7bd41bd3bab226a7496a542c06dc71e48299cc9f08a",
+        "size": 8388608,
+        "gz_sha256": "efa13ed79a1bd31e4c4e61f0c277cbf63a59bcd6e470ed376acc0f8ba3533386",
+        "gz_size": 2525805,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_poster_b.astc.gz",
+        "base": {
+          "size": 8388608
+        },
+        "src": "269a82a28cc8cdcac19205071d3afb4da746fe69fcec0b4bcb438ee48e73b52e"
+      }
+    ]
+  },
   "installer": {
-    "version": "1.3.1",
-    "sha256": "b0831c85aab83d1e35a774c451f6f947570605bce7f514480706f4fec7d8dfaa",
-    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.3.1/EchoChristmasLobby.exe"
+    "version": "1.4.0",
+    "sha256": "7ae922d1dd0d63d239c1139c6d6223fac01492a6f0aecfdfeb34f743b4bdcfff",
+    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.4.0/EchoChristmasLobby.exe"
   }
 }
