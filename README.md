@@ -5,20 +5,6 @@ info slideshows. One app installs them, keeps them up to date and takes them bac
 
 ![The app](docs/app-installed.png)
 
-### ⬇ [Download EchoChristmasLobby.exe](https://github.com/kingX21f/festive-packs/releases/latest/download/EchoChristmasLobby.exe)
-
----
-
-## Is it safe? Can I get banned?
-
-It only swaps **pictures in the lobby, on your own screen**. It uses EchoVRCE's own poster-swap system
-(`bin\win10\asset_patches`), the same system EchoVRCE uses to show its lobby posters.
-
-- `echovr.exe`, the game's data files and EchoVRCE's own posters are never changed.
-- Nothing about gameplay changes, and nobody else sees anything different.
-- If EchoVRCE changes one of its screens, the app leaves that screen alone until the add-on is updated.
-  It never forces a file that doesn't match.
-
 ---
 
 ## PC: step by step
