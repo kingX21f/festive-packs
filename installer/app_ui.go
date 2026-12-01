@@ -1163,6 +1163,7 @@ func (u *UI) pageSettings() {
 
 // sourceName: a short, readable name for where updates come from.
 func sourceName(src string) string {
+	src = strings.Replace(src, "raw.githubusercontent.com/", "github.com/", 1)
 	if i := strings.Index(src, "github.com/"); i >= 0 {
 		parts := strings.Split(src[i:], "/")
 		if len(parts) >= 3 {

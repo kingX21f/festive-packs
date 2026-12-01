@@ -139,4 +139,34 @@ That's all of it. Nothing else on the headset is touched.
 
 ---
 
+<<<<<<< HEAD
 Gato :)
+=======
+## For developers: how it's made
+
+Everything that builds the add-on is in this repo:
+
+| Path | What |
+|---|---|
+| `addon/content.json`, `addon/art/` | What each lobby screen shows: the pictures and the mode (image, framed, decorate or keep) |
+| `tools/publish.py`, `publish.bat` | Builds the Christmas screens from EchoVRCE's posters and publishes a release |
+| `tools/evrtheme/` | DDS texture reading and writing (BC1, BC3, BC7…), and the snow and lights decorations |
+| `installer/` | The Windows app and updater. It's written in Go with only the standard library, and draws its own window (`app_ui.go`, `gfx.go`, `text.go`, `win_windows.go`) |
+| `installer/assets/` | The app's fonts (Anton and Inter, both under the SIL Open Font License), icon and built-in picture. Remake them with `tools/make_fonts.py` and `tools/make_icon.py` |
+| `quest/` | The adb scripts above |
+| `screens/` | The published Christmas screens and `latest.json`. `publish.bat` writes these, so don't edit them by hand |
+
+**How publishing works:**
+- `publish.bat` builds the screens and commits them, with `latest.json` (what installed copies read), to the
+  `screens/` folder of this repo.
+- The release page here only ever has **EchoChristmasLobby.exe**.
+- Installed copies check `latest.json` every hour.
+- Downloads are checked with SHA-256 before anything is used.
+- `TEST_LOCALLY.bat` builds everything without publishing and makes a test app for your own PC.
+
+**To change the app:**
+1. Edit the files in `installer/`.
+2. Raise `appVersion` in `installer/main.go`.
+3. Run `installer\build.bat`. It needs Go from <https://go.dev/dl/>.
+4. Run `publish.bat`. Installed copies update themselves.
+>>>>>>> 60dcc9d (Publish screens 2026.11.30.2)

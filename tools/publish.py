@@ -245,14 +245,6 @@ def release_exists(repo, tag):
     return subprocess.run(["gh", "release", "view", tag, "--repo", repo], capture_output=True).returncode == 0
 
 
-def publish_files(files_repo, version, rel_dir, uploads, name):
-    """The screen files + latest.json go to the files repo (the app reads them; friends never need to)."""
-    ensure_repo(files_repo, "Screen files the Echo VR Christmas Lobby app downloads (you don't need anything here)")
-    run(["gh", "release", "create", f"v{version}", *[os.path.join(rel_dir, u) for u in uploads],
-         "--repo", files_repo, "--title", f"Screens {version}", "--latest",
-         "--notes", "Screen files used by the Echo VR Christmas Lobby app. To install, get the app instead."])
-
-
 def publish_app(owner_repo, tag, exe_path, name):
     """The main repo's release holds only EchoChristmasLobby.exe."""
     ensure_repo(owner_repo, "Christmas lobby screens for Echo VR. Download EchoChristmasLobby.exe from Releases.")
@@ -266,7 +258,9 @@ def publish_app(owner_repo, tag, exe_path, name):
 
 
 def tidy_old_releases(owner_repo, keep_tag):
-    """Offer to remove older releases in the main repo that still carry screen files (the old layout)."""
+    """Offer to remove older releases in the main repo, so its release page only shows the current app."""
+    if not keep_tag or not release_exists(owner_repo, keep_tag):
+        return
     r = subprocess.run(["gh", "release", "list", "--repo", owner_repo, "--limit", "50", "--json", "tagName"],
                        capture_output=True, text=True)
     try:
@@ -279,9 +273,10 @@ def tidy_old_releases(owner_repo, keep_tag):
         a = subprocess.run(["gh", "release", "view", tag, "--repo", owner_repo, "--json", "assets", "--jq", ".assets[].name"],
                            capture_output=True, text=True)
         names = a.stdout.split()
-        if not any(n.endswith((".gz", ".jpg")) or n == "latest.json" for n in names):
-            continue
-        q = f"Remove the old release {tag} from {owner_repo}? It still lists the screen files. [Y/n] "
+        if any(n.endswith((".gz", ".jpg")) or n == "latest.json" for n in names):
+            q = f"Remove the old release {tag} from {owner_repo}? It still lists the screen files. [Y/n] "
+        else:
+            q = f"Remove the older app release {tag} from {owner_repo}? (The new one replaces it.) [Y/n] "
         if input(q).strip().lower() in ("", "y", "yes"):
             run(["gh", "release", "delete", tag, "--repo", owner_repo, "--yes", "--cleanup-tag"], check=False)
 
@@ -289,8 +284,7 @@ def tidy_old_releases(owner_repo, keep_tag):
 def push_source(owner_repo, message):
     """Puts this project (code, art, Quest scripts, README) in the main repo, so its page shows the how-to."""
     if shutil.which("git") is None:
-        print("\nTo put the code and the how-to page on GitHub too, install Git (winget install Git.Git) and publish again.")
-        return
+        sys.exit("\nPublishing needs Git. Install it with: winget install Git.Git")
     url = os.environ.get("ECL_GIT_URL") or f"https://github.com/{owner_repo}.git"
 
     def git(*args, check=True):
@@ -318,7 +312,7 @@ def push_source(owner_repo, message):
         git("commit", "-q", "-m", message)
     if git("push", "-q", "-u", "origin", "main", check=False).returncode != 0:
         git("pull", "-q", "--rebase", "origin", "main", check=False)  # someone changed it on GitHub: go on top
-        git("push", "-q", "-u", "origin", "main")
+        git("push", "-q", "-u", "origin", "main")  # stops publishing if it still fails
     print(f"  done: https://github.com/{owner_repo}")
 
 
@@ -345,8 +339,9 @@ def main():
     owner_repo = content.get("github", "")
     if a.gh:  # settle the GitHub account before anything points at it
         owner_repo = gh_check(owner_repo)
-    files_repo = content.get("files_repo") or (owner_repo + "-files")
     name = content.get("name", "Echo VR Christmas Lobby")
+    if not a.local and shutil.which("git") is None:
+        sys.exit("Publishing needs Git (the screens live in the repo). Install it with: winget install Git.Git")
 
     game = a.game or (find_game() or [None])[0]
     if not game:
@@ -354,19 +349,29 @@ def main():
     posters = os.path.join(game, "bin", "win10", "asset_patches", "posters")
     print(f"EchoVRCE posters from: {posters}")
 
-    latest_path = os.path.join(ROOT, "latest.local.json" if a.local else "latest.json")
-    prev = json.load(open(latest_path, encoding="utf-8")) if os.path.exists(latest_path) else None
+    # where the screens live: in the repo itself (screens/), read by the app from raw.githubusercontent.com
+    screens_dir = os.path.join(ROOT, "screens")
+    raw = f"https://raw.githubusercontent.com/{owner_repo}/main/screens/"
+    if a.local:
+        latest_path = os.path.join(ROOT, "latest.local.json")
+    else:
+        latest_path = os.path.join(screens_dir, "latest.json")
+    old_record = os.path.join(ROOT, "latest.json")  # from before the screens moved into the repo
+    src_record = latest_path if os.path.exists(latest_path) else (old_record if not a.local and os.path.exists(old_record) else None)
+    prev = json.load(open(src_record, encoding="utf-8")) if src_record else None
     prev_files = {f["slot"]: f for f in (prev or {}).get("pc", {}).get("files", [])}
     version = a.version or next_version(prev and prev.get("version"))
-    rel_dir = os.path.join(ROOT, "release", f"v{version}")
+    if a.local:
+        rel_dir = os.path.join(ROOT, "release", f"v{version}")
+    else:
+        rel_dir = os.path.join(screens_dir, f"v{version}")
     os.makedirs(rel_dir, exist_ok=True)
 
     def asset_url(file_name):
-        return (f"release/v{version}/{file_name}" if a.local
-                else f"https://github.com/{files_repo}/releases/download/v{version}/{file_name}")
+        return f"release/v{version}/{file_name}" if a.local else f"{raw}v{version}/{file_name}"
 
-    # files already published somewhere else (old layout, other repo) get uploaded again
-    here = "release/" if a.local else f"https://github.com/{files_repo}/"
+    # files published somewhere else (an older layout or another repo) get published again
+    here = "release/" if a.local else raw
 
     files, uploads, changed = [], [], 0
     for slot, spec in content["slots"].items():
@@ -419,7 +424,6 @@ def main():
         "version": version,
         "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repo": owner_repo,
-        "files_repo": files_repo,
         "pc": {"target": "bin/win10/asset_patches", "folder": "posters_xmas", "files": files},
         "quest": (prev or {}).get("quest"),
         "installer": (prev or {}).get("installer"),
@@ -429,7 +433,8 @@ def main():
     exe = os.path.join(ROOT, "dist", "EchoChristmasLobby.exe")
     ver_file = os.path.join(ROOT, "dist", "installer-version.txt")
     installer_changed, app_tag = False, ""
-    exe_out = os.path.join(rel_dir, "EchoChristmasLobby.exe")
+    exe_out = os.path.join(rel_dir if a.local else os.path.join(ROOT, "release"), "EchoChristmasLobby.exe")
+    os.makedirs(os.path.dirname(exe_out), exist_ok=True)
     if os.path.exists(exe) and os.path.exists(ver_file):
         app_version = open(ver_file).read().strip()
         app_tag = f"v{app_version}"
@@ -437,7 +442,7 @@ def main():
             update_url = os.path.abspath(latest_path)
             exe_url = f"release/v{version}/EchoChristmasLobby.exe"
         else:
-            update_url = f"https://github.com/{files_repo}/releases/latest/download/latest.json"
+            update_url = f"{raw}latest.json"
             exe_url = f"https://github.com/{owner_repo}/releases/download/{app_tag}/EchoChristmasLobby.exe"
         stamped = stamp_installer(open(exe, "rb").read(), update_url)
         open(exe_out, "wb").write(stamped)
@@ -447,38 +452,53 @@ def main():
     else:
         print("  (no dist/EchoChristmasLobby.exe - releasing without the app)")
 
-    if not changed and not installer_changed and not a.force and prev:
+    if not changed and not installer_changed and not a.force and prev and src_record == latest_path:
         print("\nThe screens haven't changed since version " + prev["version"] + " - no new release needed.")
         shutil.rmtree(rel_dir, ignore_errors=True)
         if a.gh and not a.local:
             push_source(owner_repo, "Update the add-on page")
         return
 
-    built = os.path.join(rel_dir, "latest.json")
-    with open(built, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(latest, fh, indent=2)
-    print(f"\nVersion {version}: {changed} new screen file(s) -> {rel_dir}")
-
     if a.local:
+        built = os.path.join(rel_dir, "latest.json")
+        with open(built, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(latest, fh, indent=2)
         shutil.copy2(built, latest_path)  # relative URLs resolve from the project folder
+        print(f"\nVersion {version}: {changed} new screen file(s) -> {rel_dir}")
         if os.path.exists(exe_out):
             shutil.copy2(exe_out, os.path.join(ROOT, "EchoChristmasLobby-TEST.exe"))
             print("Test app: EchoChristmasLobby-TEST.exe (installs this local build on this PC only)")
         return
-    uploads.append("latest.json")
-    if a.gh:
-        publish_files(files_repo, version, rel_dir, uploads, name)
-        if installer_changed:
-            publish_app(owner_repo, app_tag, exe_out, name)
-        shutil.copy2(built, latest_path)  # only after the releases really exist
-        tidy_old_releases(owner_repo, app_tag)
-        push_source(owner_repo, f"Publish {version}")
-        print(f"\nPublished {version}. Everyone's add-on picks it up within the hour.")
-        print(f"Link for friends: https://github.com/{owner_repo}/releases/latest/download/EchoChristmasLobby.exe")
-    else:
-        shutil.copy2(built, latest_path)
-        print(f"To publish by hand: in {files_repo}, create release v{version} (mark it latest) with every file in\n  {rel_dir}"
-              f"\nexcept EchoChristmasLobby.exe; that one goes alone into a release {app_tag} in {owner_repo}.")
+
+    # screens + latest.json go into the repo (screens/), old versions nobody points at any more are tidied away
+    with open(latest_path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(latest, fh, indent=2)
+    used = {u.split("/screens/", 1)[1].split("/")[0]
+            for f in files for u in (f["url"], f.get("preview", "")) if "/screens/" in u}
+    for d in os.listdir(screens_dir):
+        if d.startswith("v") and d not in used and os.path.isdir(os.path.join(screens_dir, d)):
+            shutil.rmtree(os.path.join(screens_dir, d), ignore_errors=True)
+    if os.path.exists(old_record):
+        os.remove(old_record)
+    print(f"\nVersion {version}: {changed} new screen file(s) -> {rel_dir}")
+    if not a.gh:
+        print("Push this folder to GitHub (git add -A, commit, push) to publish it.")
+        return
+    push_source(owner_repo, f"Publish screens {version}")
+    if installer_changed:
+        publish_app(owner_repo, app_tag, exe_out, name)
+    tidy_old_releases(owner_repo, app_tag)
+    old = (prev or {}).get("files_repo")
+    if old and subprocess.run(["gh", "repo", "view", old], capture_output=True).returncode != 0:
+        old = None  # already deleted
+    if old:  # copies installed before the move still read the old files repo
+        print(f"\nTelling copies installed earlier (they still look in {old}) about the new version...")
+        run(["gh", "release", "create", f"v{version}", latest_path, "--repo", old, "--latest",
+             "--title", f"Moved {version}", "--notes", f"The screens moved to {owner_repo}."], check=False)
+        print(f"  Once you've run the new EchoChristmasLobby.exe on your PC (and given friends' copies a day to update\n"
+              f"  themselves), you can delete {old}: on GitHub, open it, Settings, then Delete this repository.")
+    print(f"\nPublished {version}. Everyone's add-on picks it up within the hour.")
+    print(f"Link for friends: https://github.com/{owner_repo}/releases/latest/download/EchoChristmasLobby.exe")
 
 
 if __name__ == "__main__":
