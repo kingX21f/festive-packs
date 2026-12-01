@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "name": "Echo VR Christmas Lobby",
+  "version": "2026.11.30.1",
+  "published": "2026-12-01T06:12:27Z",
+  "repo": "kingX21f/festive-packs",
+  "files_repo": "kingX21f/festive-packs-files",
+  "pc": {
+    "target": "bin/win10/asset_patches",
+    "folder": "posters_xmas",
+    "files": [
+      {
+        "slot": "news.dds",
+        "label": "Big center screen",
+        "sha256": "2aabba5614b0989cb98bc8219523647b2109e40e23e55ba89c2d4f0e8b2fe65d",
+        "size": 1398268,
+        "gz_sha256": "8a07776063f7f788f585de17821c47b638a913503d7c8c384df9824b60c06d0e",
+        "gz_size": 421599,
+        "url": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/news.dds.gz",
+        "base": {
+          "size": 1398268,
+          "header_sha256": "8e830625341d90bb95673540e31d27bc8ff87257cb551c231f46d32bda1c6afa"
+        },
+        "preview": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/preview_news.jpg"
+      },
+      {
+        "slot": "poster_a.dds",
+        "label": "Square Echo VR Lounge poster",
+        "sha256": "ad5355e94bfc057b8bbcbc1f73d18093b1223e931515a15b9c4aa6a1df70ab4f",
+        "size": 699212,
+        "gz_sha256": "e012080046725e8821077b75ba56cbd0b329ce61662279677ca13d53e092b8a3",
+        "gz_size": 251941,
+        "url": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/poster_a.dds.gz",
+        "base": {
+          "size": 699212,
+          "header_sha256": "bfb29b0080d5a36ed91e6e97d30ad2c10d0c38a8af584f2dcd0bacd9a20d5f0e"
+        },
+        "preview": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/preview_poster_a.jpg"
+      },
+      {
+        "slot": "poster_b.dds",
+        "label": "Framed Echo VR Lounge ad",
+        "sha256": "f78a344a811b7d40acf19bbe05d71b53f721180456d39b760238da2f9caa310b",
+        "size": 5592572,
+        "gz_sha256": "fd569c4da7049b68731108c5882318dde18b5b5a62b32c21969ed01da157d969",
+        "gz_size": 1316848,
+        "url": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/poster_b.dds.gz",
+        "base": {
+          "size": 5592572,
+          "sha256": "25e28f735ad3bd75c45114a144d277537fcdf19be04d2e2e5c0402c68ae27d30"
+        },
+        "preview": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/preview_poster_b.jpg"
+      },
+      {
+        "slot": "poster_c.dds",
+        "label": "Slideshow (7 slides)",
+        "sha256": "707cbbb54947c85c199dbe19ab1785eb940cb6ee75d33c0f5f945f9ab0702f5a",
+        "size": 78294084,
+        "gz_sha256": "f1327d1e28faf904c8bde9c3accd2adc6f86a6451aac043d353c615bda719305",
+        "gz_size": 13086351,
+        "url": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/poster_c.dds.gz",
+        "base": {
+          "size": 78294084,
+          "sha256": "86aa1946190c2d9a0cfbac6c54ab06ec808b64e594aa093a7b6bf9e22fc725f1"
+        },
+        "preview": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/preview_poster_c.jpg"
+      },
+      {
+        "slot": "poster_d.dds",
+        "label": "Info slideshow (37 slides)",
+        "sha256": "c16659f85b9df5e7b644badf1af330220b8a266d73483cdf4923cb861a5ba1c1",
+        "size": 51730588,
+        "gz_sha256": "255c5bcdde4598cd380465c77d83b6c4c60a1eebfcebcf8be0b4fa89e0e417a8",
+        "gz_size": 10073770,
+        "url": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/poster_d.dds.gz",
+        "base": {
+          "size": 51730588,
+          "sha256": "897724935c616f05dda5f1040319f7c826518142712e150d0eb2642be182b69d"
+        },
+        "preview": "https://github.com/kingX21f/festive-packs-files/releases/download/v2026.11.30.1/preview_poster_d.jpg"
+      }
+    ]
+  },
+  "quest": null,
+  "installer": {
+    "version": "1.2.1",
+    "sha256": "84ee02879503d6ec3f55266f78dc16a3d6c459961a4db585a57c720e0828fef4",
+    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.2.1/EchoChristmasLobby.exe"
+  }
+}

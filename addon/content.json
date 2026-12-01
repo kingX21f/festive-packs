@@ -1,0 +1,12 @@
+{
+  "name": "Echo VR Christmas Lobby",
+  "github": "kingX21f/festive-packs",
+  "notes": "What each EchoVRCE lobby screen shows. Modes: image = your picture fills the screen; framed = your picture inside the screen's frame (keeps the frame and side light strips); decorate = keep EchoVRCE's slides and add lights + snow; keep = leave EchoVRCE's screen alone. In decorate mode, replace_slides swaps single slides (0 = first slide) for your own picture.",
+  "slots": {
+    "news.dds":     { "label": "Big center screen",          "mode": "image",    "image": "art/center_screen.png" },
+    "poster_a.dds": { "label": "Square Echo VR Lounge poster", "mode": "image",  "image": "art/square_poster.png" },
+    "poster_b.dds": { "label": "Framed Echo VR Lounge ad",   "mode": "framed",   "image": "art/framed_poster.png" },
+    "poster_c.dds": { "label": "Slideshow (7 slides)",        "mode": "decorate", "replace_slides": {} },
+    "poster_d.dds": { "label": "Info slideshow (37 slides)",  "mode": "decorate", "replace_slides": {} }
+  }
+}

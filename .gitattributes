@@ -1,0 +1,10 @@
+*.bat text eol=crlf
+*.go text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.bin binary
+*.syso binary

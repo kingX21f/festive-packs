@@ -1,0 +1,485 @@
+"""Build a new version of the Echo VR Christmas Lobby add-on.
+
+  python tools/publish.py                      # auto-find your EchoVRCE install, build, write latest.json
+  python tools/publish.py --game "C:\\...\\ready-at-dawn-echo-arena"
+  python tools/publish.py --gh                 # also create the GitHub release and push latest.json (needs gh + git)
+  python tools/publish.py --local              # test build: URLs point at the local release folder
+
+What it does
+  1. Reads addon/content.json and your pictures in addon/art.
+  2. Reads EchoVRCE's own lobby posters from your game (bin/win10/asset_patches/posters) - the Christmas
+     versions must match their size/format exactly, and decorated slides are built from them.
+  3. Builds every screen, compares with the last published version (latest.json), and puts only the
+     changed files in release/v<version>/ as .gz files.
+  4. Writes the new latest.json. Installed copies check that file every hour and download what changed.
+"""
+import argparse
+import datetime
+import glob
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from evrtheme import dds, xmas  # noqa: E402
+
+FRAME_BOX = (0.016, 0.03, 0.87, 0.97)
+SCHEMA = 1
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def find_game():
+    """Return EchoVRCE game roots (folders holding bin/win10/asset_patches/posters)."""
+    roots = []
+    pats = []
+    for drive in "CDEFGHIJ":
+        for base in (r"Program Files\Meta Horizon\Software\Software", r"Program Files\Oculus\Software\Software",
+                     r"Meta Horizon\Software\Software", r"Oculus\Software\Software", r"OculusApps\Software",
+                     r"Games", ""):
+            r = os.path.join(f"{drive}:\\", base, "ready-at-dawn-echo-arena")
+            pats += [r, os.path.join(r, "bin", "win10", "*", "ready-at-dawn-echo-arena")]
+    for p in pats:
+        for r in glob.glob(p):
+            if os.path.isdir(os.path.join(r, "bin", "win10", "asset_patches", "posters")):
+                roots.append(r)
+    # prefer launcher-managed nested installs (what EchoVRCE actually runs), then most recently used
+    def score(r):
+        log = os.path.join(r, "bin", "win10", "logs", "nevr-boot.jsonl")
+        return (os.path.getmtime(log) if os.path.exists(log) else 0, len(r))
+    return sorted(set(roots), key=score, reverse=True)
+
+
+def load_img(path, size):
+    im = Image.open(path).convert("RGBA")
+    return np.asarray(im.resize(size, Image.Resampling.LANCZOS))
+
+
+def framed(orig, art_path, w, h):
+    x0, y0, x1, y1 = (int(FRAME_BOX[0] * w), int(FRAME_BOX[1] * h), int(FRAME_BOX[2] * w), int(FRAME_BOX[3] * h))
+    new = orig.copy()
+    new[y0:y1, x0:x1] = load_img(art_path, (x1 - x0, y1 - y0))
+    return new
+
+
+def make_preview(rgba):
+    """Small JPEG of one screen for the installer window."""
+    im = Image.fromarray(np.ascontiguousarray(rgba, dtype=np.uint8), "RGBA")
+    bg = Image.new("RGBA", im.size, (14, 24, 33, 255))
+    im = Image.alpha_composite(bg, im).convert("RGB")
+    im.thumbnail((960, 480), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, "JPEG", quality=84, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+def build_slot(base, spec, addon_dir, log):
+    """-> (bytes, base_check, preview_jpeg) or (None, None, None) for mode keep."""
+    mode = spec.get("mode", "keep")
+    if mode == "keep":
+        return None, None, None
+    info = dds.parse_dds(base)
+    if info.fmt not in dds.ENCODABLE or info.cubemap or info.depth > 1:
+        raise ValueError(f"unsupported texture {info}")
+    per = dds.chain_size(info.fmt, info.width, info.height, info.mips)
+    if info.data_offset + per * info.array_size != len(base):
+        raise ValueError("texture size doesn't match its header")
+    w, h = info.width, info.height
+    out = bytearray(base[:info.data_offset])
+    replace = {int(k): v for k, v in spec.get("replace_slides", {}).items()}
+    preview = None
+    for i in range(info.array_size):
+        off = info.data_offset + i * per
+        orig = dds.decode_level(base[off:off + dds.level_size(info.fmt, w, h)], w, h, info.fmt)
+        if mode == "image":
+            new = load_img(os.path.join(addon_dir, spec["image"]), (w, h))
+        elif mode == "framed":
+            new = framed(orig, os.path.join(addon_dir, spec["image"]), w, h)
+        elif mode == "decorate":
+            if i in replace:
+                new = xmas.festive_frame(framed(orig, os.path.join(addon_dir, replace[i]), w, h), FRAME_BOX, seed=i)
+            elif orig[..., 3].mean() < 250:
+                out += base[off:off + per]          # overlay/mask layer: keep byte-for-byte
+                continue
+            else:
+                new = xmas.festive_frame(orig, FRAME_BOX, seed=i)
+        else:
+            raise ValueError(f"unknown mode {mode}")
+        detail = float(np.asarray(new[..., :3], dtype=np.float32).std())
+        if preview is None or detail > preview[0]:  # show the busiest slide, not an empty one
+            preview = (detail, new)
+        out += dds.encode_chain(np.ascontiguousarray(new, dtype=np.uint8), info.fmt, info.mips)
+        if info.array_size > 1:
+            log(f"    slide {i + 1}/{info.array_size}")
+    if len(out) != len(base):
+        raise ValueError("built texture size differs from EchoVRCE's")
+    # what the installer must find on a player's PC before using this file
+    if mode == "image":
+        check = {"size": len(base), "header_sha256": sha256(base[:info.data_offset])}
+    else:  # framed/decorate reuse EchoVRCE's pixels -> needs their exact file
+        check = {"size": len(base), "sha256": sha256(base)}
+    return bytes(out), check, (make_preview(preview[1]) if preview else None)
+
+
+def next_version(prev):
+    today = datetime.date.today()
+    v = f"{today.year}.{today.month}.{today.day}"
+    if prev and (prev == v or prev.startswith(v + ".")):
+        n = int(prev.split(".")[3]) + 1 if prev.count(".") == 3 else 1
+        v = f"{v}.{n}"
+    return v
+
+
+MARKER = b"@@ECL-UPDATE-URL@@"
+SLOT = 256
+
+
+def stamp_installer(exe_bytes, url):
+    """Write the update address into the installer (fixed-size slot, so nothing else moves)."""
+    if len(url.encode()) > SLOT or "#" in url:
+        raise ValueError("update address too long")
+    i = exe_bytes.find(MARKER + b"#" * SLOT)
+    if i < 0:
+        raise ValueError("dist/EchoChristmasLobby.exe has no address slot (use the unmodified build)")
+    j = i + len(MARKER)
+    return exe_bytes[:j] + url.encode().ljust(SLOT, b"#") + exe_bytes[j + SLOT:]
+
+
+REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$")
+
+
+def ask_repo(content, content_path):
+    print("Which GitHub repo should the add-on live in?")
+    while True:
+        user = input("  Your GitHub username: ").strip().strip("=@/ ")
+        repo = input("  Repo name [echo-christmas-lobby]: ").strip() or "echo-christmas-lobby"
+        repo = re.sub(r"\s+", "-", repo)  # GitHub turns spaces into dashes
+        if REPO_RE.match(f"{user}/{repo}"):
+            break
+        print("  GitHub names can only use letters, numbers and dashes (repo names also . and _). Try again.")
+    content["github"] = f"{user}/{repo}"
+    raw = open(content_path, encoding="utf-8").read()
+    old = json.loads(raw).get("github", "")
+    raw = raw.replace(f'"github": "{old}"', f'"github": "{content["github"]}"', 1)
+    open(content_path, "w", encoding="utf-8", newline="\n").write(raw)
+    print(f"  saved {content['github']} in addon/content.json\n")
+
+
+class Tee:
+    """Everything publish prints also goes to publish.log (handy when something goes wrong)."""
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, s):
+        for st in self.streams:
+            st.write(s)
+            st.flush()
+
+    def flush(self):
+        for st in self.streams:
+            st.flush()
+
+
+def run(cmd, check=True):
+    print("  > " + " ".join(cmd))
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = (r.stdout + r.stderr).strip()
+    if out:
+        print("    " + out.replace("\n", "\n    "))
+    if check and r.returncode != 0:
+        sys.exit(f"\nThat step failed (exit code {r.returncode}). Nothing was published; fix the problem above and run publish again.")
+    return r
+
+
+def gh_check(owner_repo):
+    """Make sure gh is ready and the repo belongs to the signed-in account. Returns the repo to use."""
+    if shutil.which("gh") is None:
+        sys.exit("GitHub CLI (gh) isn't installed. Install it (winget install GitHub.cli), run 'gh auth login', "
+                 "then run publish again - the build is kept, nothing is lost.")
+    if subprocess.run(["gh", "auth", "status"], capture_output=True).returncode != 0:
+        sys.exit("Sign in to GitHub first: gh auth login   (then run publish again)")
+    who = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True).stdout.strip()
+    if who and owner_repo.split("/")[0].lower() != who.lower():
+        owner = owner_repo.split("/")[0]
+        owner_ok = subprocess.run(["gh", "api", f"users/{owner}"], capture_output=True).returncode == 0
+        print(f"You're signed in to GitHub as {who}, but addon/content.json says {owner_repo}.")
+        fix = f"{who}/{owner_repo.split('/')[1]}"
+        if not owner_ok or input(f"  Publish to {fix} instead? [Y/n] ").strip().lower() in ("", "y", "yes"):
+            if not owner_ok:
+                print(f"  There's no GitHub account called {owner}, so using {fix}.")
+            set_repo(fix)
+            return fix
+    return owner_repo
+
+
+def set_repo(owner_repo):
+    path = os.path.join(ROOT, "addon", "content.json")
+    raw = open(path, encoding="utf-8").read()
+    old = json.loads(raw).get("github", "")
+    open(path, "w", encoding="utf-8", newline="\n").write(raw.replace(f'"github": "{old}"', f'"github": "{owner_repo}"', 1))
+    print(f"  saved {owner_repo} in addon/content.json")
+
+
+def ensure_repo(repo, description):
+    if subprocess.run(["gh", "repo", "view", repo], capture_output=True).returncode != 0:
+        print(f"Creating public repo {repo} (friends need it public to download)...")
+        run(["gh", "repo", "create", repo, "--public", "--add-readme",  # a release needs at least one commit
+             "--description", description])
+
+
+def release_exists(repo, tag):
+    return subprocess.run(["gh", "release", "view", tag, "--repo", repo], capture_output=True).returncode == 0
+
+
+def publish_files(files_repo, version, rel_dir, uploads, name):
+    """The screen files + latest.json go to the files repo (the app reads them; friends never need to)."""
+    ensure_repo(files_repo, "Screen files the Echo VR Christmas Lobby app downloads (you don't need anything here)")
+    run(["gh", "release", "create", f"v{version}", *[os.path.join(rel_dir, u) for u in uploads],
+         "--repo", files_repo, "--title", f"Screens {version}", "--latest",
+         "--notes", "Screen files used by the Echo VR Christmas Lobby app. To install, get the app instead."])
+
+
+def publish_app(owner_repo, tag, exe_path, name):
+    """The main repo's release holds only EchoChristmasLobby.exe."""
+    ensure_repo(owner_repo, "Christmas lobby screens for Echo VR. Download EchoChristmasLobby.exe from Releases.")
+    if release_exists(owner_repo, tag):
+        run(["gh", "release", "upload", tag, exe_path, "--repo", owner_repo, "--clobber"])
+        run(["gh", "release", "edit", tag, "--repo", owner_repo, "--latest"])
+    else:
+        run(["gh", "release", "create", tag, exe_path, "--repo", owner_repo, "--title", name, "--latest",
+             "--notes", "Download **EchoChristmasLobby.exe** below and run it. It finds Echo VR, puts in the "
+                        "Christmas lobby screens and keeps them up to date by itself."])
+
+
+def tidy_old_releases(owner_repo, keep_tag):
+    """Offer to remove older releases in the main repo that still carry screen files (the old layout)."""
+    r = subprocess.run(["gh", "release", "list", "--repo", owner_repo, "--limit", "50", "--json", "tagName"],
+                       capture_output=True, text=True)
+    try:
+        tags = [x["tagName"] for x in json.loads(r.stdout or "[]")]
+    except ValueError:
+        return
+    for tag in tags:
+        if tag == keep_tag:
+            continue
+        a = subprocess.run(["gh", "release", "view", tag, "--repo", owner_repo, "--json", "assets", "--jq", ".assets[].name"],
+                           capture_output=True, text=True)
+        names = a.stdout.split()
+        if not any(n.endswith((".gz", ".jpg")) or n == "latest.json" for n in names):
+            continue
+        q = f"Remove the old release {tag} from {owner_repo}? It still lists the screen files. [Y/n] "
+        if input(q).strip().lower() in ("", "y", "yes"):
+            run(["gh", "release", "delete", tag, "--repo", owner_repo, "--yes", "--cleanup-tag"], check=False)
+
+
+def push_source(owner_repo, message):
+    """Puts this project (code, art, Quest scripts, README) in the main repo, so its page shows the how-to."""
+    if shutil.which("git") is None:
+        print("\nTo put the code and the how-to page on GitHub too, install Git (winget install Git.Git) and publish again.")
+        return
+    url = os.environ.get("ECL_GIT_URL") or f"https://github.com/{owner_repo}.git"
+
+    def git(*args, check=True):
+        return run(["git", "-C", ROOT, *args], check=check)
+
+    def ok(*args):
+        return subprocess.run(["git", "-C", ROOT, *args], capture_output=True).returncode == 0
+
+    print(f"\nUpdating the code and how-to page in {owner_repo}...")
+    run(["gh", "auth", "setup-git"], check=False)  # git signs in with your GitHub account
+    if not os.path.isdir(os.path.join(ROOT, ".git")):
+        git("init", "-q")
+        git("symbolic-ref", "HEAD", "refs/heads/main")
+    if not ok("remote", "set-url", "origin", url):
+        git("remote", "add", "origin", url)
+    if not ok("config", "user.email"):
+        who = subprocess.run(["gh", "api", "user", "--jq", ".login"], capture_output=True, text=True).stdout.strip() or "echo-vr"
+        git("config", "user.name", who)
+        git("config", "user.email", f"{who}@users.noreply.github.com")
+    git("fetch", "-q", "origin", check=False)
+    if ok("rev-parse", "--verify", "-q", "origin/main") and not ok("rev-parse", "--verify", "-q", "HEAD"):
+        git("reset", "-q", "origin/main")  # start from what's on GitHub; our files replace its first README
+    git("add", "-A")
+    if not ok("diff", "--cached", "--quiet"):
+        git("commit", "-q", "-m", message)
+    if git("push", "-q", "-u", "origin", "main", check=False).returncode != 0:
+        git("pull", "-q", "--rebase", "origin", "main", check=False)  # someone changed it on GitHub: go on top
+        git("push", "-q", "-u", "origin", "main")
+    print(f"  done: https://github.com/{owner_repo}")
+
+
+def main():
+    log = open(os.path.join(ROOT, "publish.log"), "w", encoding="utf-8")
+    sys.stdout = Tee(sys.__stdout__, log)
+    sys.stderr = Tee(sys.__stderr__, log)
+    print(f"publish {datetime.datetime.now():%Y-%m-%d %H:%M}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--game", help="EchoVRCE game folder (ready-at-dawn-echo-arena)")
+    ap.add_argument("--version")
+    ap.add_argument("--local", action="store_true", help="test build: URLs point at this folder")
+    ap.add_argument("--gh", action="store_true", help="create the GitHub release (needs the gh CLI)")
+    ap.add_argument("--force", action="store_true", help="rebuild and re-upload every file")
+    a = ap.parse_args()
+
+    content_path = os.path.join(ROOT, "addon", "content.json")
+    content = json.load(open(content_path, encoding="utf-8"))
+    gh = content.get("github", "")
+    if not a.local and (gh.startswith("OWNER/") or not REPO_RE.match(gh)):
+        if gh and not gh.startswith("OWNER/"):
+            print(f'"{gh}" in addon/content.json isn\'t a valid GitHub repo name.')
+        ask_repo(content, content_path)
+    owner_repo = content.get("github", "")
+    if a.gh:  # settle the GitHub account before anything points at it
+        owner_repo = gh_check(owner_repo)
+    files_repo = content.get("files_repo") or (owner_repo + "-files")
+    name = content.get("name", "Echo VR Christmas Lobby")
+
+    game = a.game or (find_game() or [None])[0]
+    if not game:
+        sys.exit("Couldn't find an EchoVRCE install with lobby posters. Pass --game <folder>.")
+    posters = os.path.join(game, "bin", "win10", "asset_patches", "posters")
+    print(f"EchoVRCE posters from: {posters}")
+
+    latest_path = os.path.join(ROOT, "latest.local.json" if a.local else "latest.json")
+    prev = json.load(open(latest_path, encoding="utf-8")) if os.path.exists(latest_path) else None
+    prev_files = {f["slot"]: f for f in (prev or {}).get("pc", {}).get("files", [])}
+    version = a.version or next_version(prev and prev.get("version"))
+    rel_dir = os.path.join(ROOT, "release", f"v{version}")
+    os.makedirs(rel_dir, exist_ok=True)
+
+    def asset_url(file_name):
+        return (f"release/v{version}/{file_name}" if a.local
+                else f"https://github.com/{files_repo}/releases/download/v{version}/{file_name}")
+
+    # files already published somewhere else (old layout, other repo) get uploaded again
+    here = "release/" if a.local else f"https://github.com/{files_repo}/"
+
+    files, uploads, changed = [], [], 0
+    for slot, spec in content["slots"].items():
+        print(f"  {slot}: {spec.get('label', '')} ({spec.get('mode')})")
+        src = os.path.join(posters, slot)
+        if not os.path.exists(src):
+            print("    not in this EchoVRCE version - skipped")
+            continue
+        data, check, preview = build_slot(open(src, "rb").read(), spec, os.path.join(ROOT, "addon"), print)
+        if data is None:
+            continue
+        digest = sha256(data)
+        label = spec.get("label", slot)
+        old = prev_files.get(slot)
+        if (old and old["sha256"] == digest and old.get("base") == check and not a.force
+                and old["url"].startswith(here) and old.get("preview", here).startswith(here)):
+            old = dict(old, label=label)
+            if not old.get("preview") and preview:  # releases from before previews existed
+                pv_name = "preview_" + slot.rsplit(".", 1)[0] + ".jpg"
+                open(os.path.join(rel_dir, pv_name), "wb").write(preview)
+                uploads.append(pv_name)
+                old["preview"] = asset_url(pv_name)
+                changed += 1
+            files.append(old)
+            print("    unchanged")
+            continue
+        gz = gzip.compress(data, 6, mtime=0)
+        gz_name = f"{slot}.gz"
+        open(os.path.join(rel_dir, gz_name), "wb").write(gz)
+        entry = {"slot": slot, "label": label, "sha256": digest, "size": len(data), "gz_sha256": sha256(gz),
+                 "gz_size": len(gz), "url": asset_url(gz_name), "base": check}
+        uploads.append(gz_name)
+        if preview:
+            pv_name = "preview_" + slot.rsplit(".", 1)[0] + ".jpg"
+            open(os.path.join(rel_dir, pv_name), "wb").write(preview)
+            uploads.append(pv_name)
+            entry["preview"] = asset_url(pv_name)
+        files.append(entry)
+        changed += 1
+        print(f"    built ({len(gz) / 1e6:.1f} MB download)")
+
+    removed = [slot for slot in prev_files if slot not in {f["slot"] for f in files}]
+    for slot in removed:
+        print(f"  {slot}: back to EchoVRCE's own screen")
+    changed += len(removed)
+
+    latest = {
+        "schema": SCHEMA,
+        "name": name,
+        "version": version,
+        "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "repo": owner_repo,
+        "files_repo": files_repo,
+        "pc": {"target": "bin/win10/asset_patches", "folder": "posters_xmas", "files": files},
+        "quest": (prev or {}).get("quest"),
+        "installer": (prev or {}).get("installer"),
+    }
+
+    # the app: the only thing in the main repo's release (".../releases/latest/download/EchoChristmasLobby.exe")
+    exe = os.path.join(ROOT, "dist", "EchoChristmasLobby.exe")
+    ver_file = os.path.join(ROOT, "dist", "installer-version.txt")
+    installer_changed, app_tag = False, ""
+    exe_out = os.path.join(rel_dir, "EchoChristmasLobby.exe")
+    if os.path.exists(exe) and os.path.exists(ver_file):
+        app_version = open(ver_file).read().strip()
+        app_tag = f"v{app_version}"
+        if a.local:
+            update_url = os.path.abspath(latest_path)
+            exe_url = f"release/v{version}/EchoChristmasLobby.exe"
+        else:
+            update_url = f"https://github.com/{files_repo}/releases/latest/download/latest.json"
+            exe_url = f"https://github.com/{owner_repo}/releases/download/{app_tag}/EchoChristmasLobby.exe"
+        stamped = stamp_installer(open(exe, "rb").read(), update_url)
+        open(exe_out, "wb").write(stamped)
+        inst = {"version": app_version, "sha256": sha256(stamped), "url": exe_url}
+        installer_changed = not latest["installer"] or latest["installer"]["sha256"] != inst["sha256"]
+        latest["installer"] = inst
+    else:
+        print("  (no dist/EchoChristmasLobby.exe - releasing without the app)")
+
+    if not changed and not installer_changed and not a.force and prev:
+        print("\nThe screens haven't changed since version " + prev["version"] + " - no new release needed.")
+        shutil.rmtree(rel_dir, ignore_errors=True)
+        if a.gh and not a.local:
+            push_source(owner_repo, "Update the add-on page")
+        return
+
+    built = os.path.join(rel_dir, "latest.json")
+    with open(built, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(latest, fh, indent=2)
+    print(f"\nVersion {version}: {changed} new screen file(s) -> {rel_dir}")
+
+    if a.local:
+        shutil.copy2(built, latest_path)  # relative URLs resolve from the project folder
+        if os.path.exists(exe_out):
+            shutil.copy2(exe_out, os.path.join(ROOT, "EchoChristmasLobby-TEST.exe"))
+            print("Test app: EchoChristmasLobby-TEST.exe (installs this local build on this PC only)")
+        return
+    uploads.append("latest.json")
+    if a.gh:
+        publish_files(files_repo, version, rel_dir, uploads, name)
+        if installer_changed:
+            publish_app(owner_repo, app_tag, exe_out, name)
+        shutil.copy2(built, latest_path)  # only after the releases really exist
+        tidy_old_releases(owner_repo, app_tag)
+        push_source(owner_repo, f"Publish {version}")
+        print(f"\nPublished {version}. Everyone's add-on picks it up within the hour.")
+        print(f"Link for friends: https://github.com/{owner_repo}/releases/latest/download/EchoChristmasLobby.exe")
+    else:
+        shutil.copy2(built, latest_path)
+        print(f"To publish by hand: in {files_repo}, create release v{version} (mark it latest) with every file in\n  {rel_dir}"
+              f"\nexcept EchoChristmasLobby.exe; that one goes alone into a release {app_tag} in {owner_repo}.")
+
+
+if __name__ == "__main__":
+    main()

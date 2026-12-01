@@ -1,0 +1,9 @@
+release/
+dist/
+__pycache__/
+*.pyc
+latest.local.json
+EchoChristmasLobby-TEST.exe
+publish.log
+installer/ui/
+installer/rsrc/*.res
