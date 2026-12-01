@@ -40,10 +40,10 @@ EchoVRCE's own screens come back exactly as they were.
 
 ## Quest: step by step
 
-> **Status:** Quest screens are still being made. Quest uses a different picture format than PC.
-> Until they're out, the app can connect to your Quest and make a **Quest report**. The report tells us
-> exactly what format your headset needs. Send it to the add-on maker to help get Quest screens out.
-> When they're published, the same steps below install them.
+> **Status:** Quest can't get the Christmas screens yet. EchoVRCE on Quest has no poster-swap system
+> like the PC version, and the only other way would be changing the game's own (checked) files,
+> which could get an account flagged, so we don't. If EchoVRCE adds poster swapping to Quest, the app
+> offers the install on its Quest page. The steps below connect your Quest so the app can check.
 
 **You need:**
 - EchoVRCE installed on the Quest, and Echo VR started on the headset at least once.

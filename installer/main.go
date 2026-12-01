@@ -33,7 +33,7 @@ import (
 	"time"
 )
 
-var appVersion = "1.3.0"
+var appVersion = "1.3.1"
 
 // urlSlot is filled in by tools/publish.py when it publishes a release (it overwrites the '#'s in the
 // exe with the GitHub address), so the installer never has to be rebuilt to point at a repo.

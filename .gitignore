@@ -7,3 +7,5 @@ EchoChristmasLobby-TEST.exe
 publish.log
 installer/ui/
 installer/rsrc/*.res
+quest/quest-check.txt
+quest/nevr-sentinel.log

@@ -31,6 +31,7 @@ type questInfo struct {
 	Tools    bool   `json:"tools"`    // adb available
 	State    string `json:"state"`    // none | unauthorized | connected | offline
 	Model    string `json:"model"`    // e.g. Quest 3
+	Game     bool   `json:"game"`     // Echo VR is installed on the headset
 	EchoVRCE bool   `json:"echovrce"` // EchoVRCE's patch folder exists on the headset
 	serial   string
 }
@@ -284,10 +285,12 @@ func (a *app) pollQuest(adb string) {
 			prev := a.quest
 			a.mu.Unlock()
 			if prev.serial == q.serial && prev.Model != "" {
-				q.Model, q.EchoVRCE = prev.Model, prev.EchoVRCE
+				q.Model, q.Game = prev.Model, prev.Game
 			} else {
 				m, _ := adbRun(adb, "shell", "getprop ro.product.model")
 				q.Model = strings.TrimSpace(m)
+				p, _ := adbRun(adb, "shell", "pm list packages "+questPackage)
+				q.Game = strings.Contains(p, questPackage)
 			}
 			q.EchoVRCE = remoteExists(adb, questPatches+"/manifest.json")
 		}

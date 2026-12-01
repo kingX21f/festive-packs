@@ -1021,8 +1021,11 @@ func (u *UI) pageQuest() {
 		msg = "Put the headset on and allow USB debugging for this computer."
 	case q.State != "connected":
 		msg = "The headset isn't ready. Unplug it and plug it back in."
+	case !q.Game:
+		msg = model + " is connected, but Echo VR isn't installed on it."
 	case !q.EchoVRCE:
-		msg = model + " is connected, but EchoVRCE isn't set up on it yet. Start Echo VR on the headset once, then come back."
+		msg = "EchoVRCE on Quest can't swap the lobby screens yet, so there's nothing to put on " +
+			strings.TrimPrefix(model, "Your ") + " for now. This page offers the install as soon as EchoVRCE adds it."
 	case !s.QuestReady:
 		msg, btn, act = model+" is connected. Quest screens aren't out yet, so make a Quest report and send it to the add-on maker.", "Make Quest report", "quest-report"
 		if j := s.Job; j != nil && j.Kind == "report" && !j.Running && j.Path != "" {
