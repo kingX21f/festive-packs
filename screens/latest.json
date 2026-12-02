@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Echo VR Christmas Lobby",
-  "version": "2026.12.1",
-  "published": "2026-12-01T08:35:19Z",
+  "version": "2026.12.2",
+  "published": "2026-12-02T08:27:42Z",
   "repo": "kingX21f/festive-packs",
   "pc": {
     "target": "bin/win10/asset_patches",
@@ -83,54 +83,145 @@
   "quest_data": {
     "manifest": "48037dc70b0ecab2",
     "type": "489bb35d53ca50e9",
+    "meta_type": "e2efe7289d5985b8",
     "files": [
       {
         "slot": "news.dds",
         "label": "Big center screen",
         "name": "4bc2590a55dc5b9e",
-        "sha256": "884085444b29968db78e9e423c6643b93462f7ca918b864f9a2b7cd46f5ee2bd",
-        "size": 699104,
-        "gz_sha256": "b3e940c15a5361961565dc7a4cc19eb4c4107a14a379433063b7f3fd039b4f83",
-        "gz_size": 354659,
-        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_news.astc.gz",
+        "sha256": "6d03c2befe25d9dbc28248e62fe864531229b10c1ef2b2e73a75d7c5ff571115",
+        "size": 2796240,
+        "gz_sha256": "b2363196bdb4d45ed849372c02371a19200cd670d01ca3e6aaf8f88360b9e8c6",
+        "gz_size": 1246179,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_news.astc.gz",
         "base": {
           "size": 699104
         },
-        "src": "da45c1831d38f758ca421b5d1300c0b82357f210d74be8daee67ef16ecc6556d"
+        "meta": {
+          "width": 2048,
+          "height": 1024,
+          "mips": 12,
+          "slices": 1,
+          "format": 74
+        },
+        "src": "e57ffc481e4b9b308403f7e1c57060085ddb799cac28a378afa7dc783a7cea1f"
       },
       {
         "slot": "poster_a.dds",
         "label": "Square Echo VR Lounge poster",
         "name": "2dfe2e7610506f03",
-        "sha256": "64b053e2092a431e29207a54e72c11b8d30006da624425f23821dde6e4907e54",
-        "size": 349568,
-        "gz_sha256": "82db09f38867b80022cfcd6894cc71d0f220f8b77b5b94d6c48b7cf69ba47df3",
-        "gz_size": 185046,
-        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_poster_a.astc.gz",
+        "sha256": "13c812afaf6545a9ebc228596ac6dd9d44c2bc12a4a46edf85ee87fbde17defe",
+        "size": 1398128,
+        "gz_sha256": "235d27aff4628272c194c24977bbd5b623678a7019e7d5816c24d6f278132299",
+        "gz_size": 677027,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_poster_a.astc.gz",
         "base": {
           "size": 349568
         },
-        "src": "73c6e551fc90d48181b25904aca12471dcbb16cfdafb849a70672fd905e84e6a"
+        "meta": {
+          "width": 1024,
+          "height": 1024,
+          "mips": 11,
+          "slices": 1,
+          "format": 74
+        },
+        "src": "a3c9433c0828ea4c19ab1ebc0f5bd85cc0f87bffdd86456f251436cc6ac61b1d"
       },
       {
         "slot": "poster_b.dds",
         "label": "Framed Echo VR Lounge ad",
         "name": "3fa6d25bc24a7b01",
-        "sha256": "fb140b0b3af07884c673a7bd41bd3bab226a7496a542c06dc71e48299cc9f08a",
-        "size": 8388608,
-        "gz_sha256": "efa13ed79a1bd31e4c4e61f0c277cbf63a59bcd6e470ed376acc0f8ba3533386",
-        "gz_size": 2525805,
-        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.1/quest_poster_b.astc.gz",
+        "sha256": "d748bf646ad419bb471158b32fbfd96cd0c4e2463bbd5295cce48b8fb0fcb7a7",
+        "size": 11184848,
+        "gz_sha256": "fcd46300b7163716a2daf974de82ba00e3e88dcbf50f3878cdcbef07cf0ac879",
+        "gz_size": 4158549,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_poster_b.astc.gz",
         "base": {
           "size": 8388608
         },
-        "src": "269a82a28cc8cdcac19205071d3afb4da746fe69fcec0b4bcb438ee48e73b52e"
+        "meta": {
+          "width": 4096,
+          "height": 2048,
+          "mips": 13,
+          "slices": 1,
+          "format": 74
+        },
+        "src": "2c3bbe90c38171f5537e6d96274693c857908db17b3674e81d4923f0a130712e"
+      }
+    ],
+    "decorate": [
+      {
+        "name": "a240a2bc051b2f23",
+        "width": 4096,
+        "height": 2048,
+        "block": 8,
+        "mips": 13,
+        "slices": 7,
+        "size": 19573792,
+        "from_pc": true,
+        "out_block": 6,
+        "out_format": 82,
+        "slot": "poster_c.dds",
+        "label": "Slideshow (7 slides)"
+      },
+      {
+        "name": "a240a4bc051b2f23",
+        "width": 2048,
+        "height": 1024,
+        "block": 8,
+        "mips": 12,
+        "slices": 37,
+        "size": 25866848,
+        "keep": [
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "from_pc": true,
+        "out_block": 6,
+        "out_format": 82,
+        "slot": "poster_d.dds",
+        "label": "Info slideshow (37 slides)"
+      }
+    ],
+    "overlays": [
+      {
+        "slot": "overlay_0.png",
+        "label": "Christmas lights",
+        "sha256": "77b3b970f04695f4cfb00eaf3a7f4b6156b0f4f2de9e894179bbd7a2b0c010b7",
+        "size": 364526,
+        "gz_sha256": "6ad4f13f66fa281043bee57e6119d2372e37f649d76e2456566f943f130a1d49",
+        "gz_size": 323902,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_overlay_0.png.gz",
+        "src": "bb46a6f9e5088b6a619a24569c6b26602f138fa9a49e7014b91d5f041ea0c028"
+      },
+      {
+        "slot": "overlay_1.png",
+        "label": "Christmas lights",
+        "sha256": "c41df4f2fe803593367e569d138a6b02e8fa3877d0b76d6196e690e49ab90041",
+        "size": 381079,
+        "gz_sha256": "4c5416804167e96f2e9d9e9ece5e20be2da42688351b9a35cc09c3e728fdd643",
+        "gz_size": 340114,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_overlay_1.png.gz",
+        "src": "eb6e1002a93f974fd8a9a90f6b6718389de0d0655bed179081f9c66e2c3a7780"
+      },
+      {
+        "slot": "overlay_2.png",
+        "label": "Christmas lights",
+        "sha256": "7819398e22c97bd00a439a38e88b8baf63c6828c08038cc2a22e6ec97741629d",
+        "size": 374795,
+        "gz_sha256": "cafc6f86700e3f5191c7d117e936ea99e723988e6a452edc433bc0e7ab08d152",
+        "gz_size": 331741,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/v2026.12.2/quest_overlay_2.png.gz",
+        "src": "d9a4abee0abc335446244ad85244b87d5f89d12a96a66d07ff26dc9abea43b6c"
       }
     ]
   },
   "installer": {
-    "version": "1.4.0",
-    "sha256": "7ae922d1dd0d63d239c1139c6d6223fac01492a6f0aecfdfeb34f743b4bdcfff",
-    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.4.0/EchoChristmasLobby.exe"
+    "version": "1.5.0",
+    "sha256": "a2e84230dfa6d51cb8a89037ca5ade481b8f4d522fed7870d8b4d180c26cbe6f",
+    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.5.0/EchoChristmasLobby.exe"
   }
 }

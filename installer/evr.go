@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"sort"
 
 	"echochristmaslobby/internal/zstd"
 )
@@ -126,6 +127,49 @@ func (m *evrManifest) find(typ, name uint64) (evrFile, bool) {
 		}
 	}
 	return evrFile{}, false
+}
+
+// evrEntry is one row of the contents table.
+type evrEntry struct {
+	idx              int
+	Type, Name       uint64
+	Frame, Off, Size uint32
+}
+
+func (m *evrManifest) entry(i int) evrEntry {
+	le := binary.LittleEndian
+	o := evrHeaderSize + i*evrContentSz
+	return evrEntry{i, le.Uint64(m.raw[o:]), le.Uint64(m.raw[o+8:]), le.Uint32(m.raw[o+16:]), le.Uint32(m.raw[o+20:]), le.Uint32(m.raw[o+24:])}
+}
+
+func (m *evrManifest) findEntry(typ, name uint64) (evrEntry, bool) {
+	for i := 0; i < m.nC; i++ {
+		if e := m.entry(i); e.Type == typ && e.Name == name {
+			return e, true
+		}
+	}
+	return evrEntry{}, false
+}
+
+// entriesIn lists the files stored in frame fi, by position in the frame.
+func (m *evrManifest) entriesIn(fi uint32) []evrEntry {
+	var out []evrEntry
+	for i := 0; i < m.nC; i++ {
+		if e := m.entry(i); e.Frame == fi {
+			out = append(out, e)
+		}
+	}
+	sort.Slice(out, func(a, b int) bool { return out[a].Off < out[b].Off })
+	return out
+}
+
+// setPlace moves a file within its frame (new offset and size).
+func (m *evrManifest) setPlace(e evrEntry) {
+	le := binary.LittleEndian
+	o := evrHeaderSize + e.idx*evrContentSz
+	le.PutUint32(m.raw[o+16:], e.Frame)
+	le.PutUint32(m.raw[o+20:], e.Off)
+	le.PutUint32(m.raw[o+24:], e.Size)
 }
 
 // filesIn lists every file stored in frame fi.

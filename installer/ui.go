@@ -200,7 +200,7 @@ func (a *app) snapshot() statusView {
 				v.Screens = append(v.Screens, screenView{e.Slot, e.name(), e.Preview != ""})
 			}
 		}
-		v.QuestReady = l.QuestData != nil && len(l.QuestData.Files) > 0
+		v.QuestReady = l.QuestData != nil && len(l.QuestData.Files)+len(l.QuestData.Decorate) > 0
 	}
 	if a.job != nil {
 		j := *a.job

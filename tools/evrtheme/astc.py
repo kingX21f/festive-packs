@@ -661,8 +661,11 @@ class _Config:
 
 CONFIGS = {
     (8, 8): [(8, 8, 0), (6, 6, 2), (5, 5, 5), (8, 5, 2), (6, 5, 4), (4, 4, 8)],
+    (6, 6): [(6, 6, 2), (5, 5, 5), (6, 5, 4), (4, 4, 8), (6, 6, 3), (4, 4, 11)],
     (4, 4): [(4, 4, 5), (4, 4, 7), (4, 4, 8), (4, 4, 9), (4, 4, 11)],
 }
+# Echo VR's texture format numbers for (s)RGB ASTC = Vulkan's number - 84 (4x4 = 74, 6x6 = 82, 8x8 = 88).
+FORMAT_CODE = {(4, 4): 74, (6, 6): 82, (8, 8): 88}
 _CFG_CACHE = {}
 
 
@@ -815,20 +818,27 @@ def encode_level(rgb, bw, bh, chunk=16384):
     return out.tobytes(), dec
 
 
+def _to_linear(x):
+    x = x / 255.0
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def _to_srgb(x):
+    x = np.clip(x, 0, 1)
+    return np.clip(np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - 0.055) * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
 def mip_chain(rgb, mips):
-    """Box-filtered mip levels, largest first (H x W x 3 uint8 each)."""
+    """Mip levels, largest first (H x W x 3 uint8 each). Every level is made straight from the full
+    picture with a Lanczos filter in linear light: sharper and cleaner than halving again and again."""
+    from PIL import Image
     levels = [rgb]
-    cur = rgb.astype(np.float64)
+    lin = _to_linear(rgb.astype(np.float64)).astype(np.float32)
+    h, w = rgb.shape[:2]
     for _ in range(mips - 1):
-        h, w = cur.shape[:2]
-        nh, nw = max(1, h // 2), max(1, w // 2)
-        if h > 1 and w > 1:
-            cur = cur[:nh * 2, :nw * 2].reshape(nh, 2, nw, 2, 3).mean((1, 3))
-        elif h > 1:
-            cur = cur[:nh * 2].reshape(nh, 2, nw, 3).mean(1)
-        elif w > 1:
-            cur = cur[:, :nw * 2].reshape(nh, nw, 2, 3).mean(2)
-        levels.append(np.clip(np.rint(cur), 0, 255).astype(np.uint8))
+        w, h = max(1, w // 2), max(1, h // 2)
+        ch = [np.asarray(Image.fromarray(lin[..., c], "F").resize((w, h), Image.Resampling.LANCZOS)) for c in range(3)]
+        levels.append(_to_srgb(np.stack(ch, -1)))
     return levels
 
 

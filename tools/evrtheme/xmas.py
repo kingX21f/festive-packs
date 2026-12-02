@@ -314,15 +314,10 @@ def frost_panel(img, seed=0):
     return sparkle(out, 0.003, seed)
 
 
-def festive_frame(img, box=(0.016, 0.03, 0.87, 0.97), seed=0):
-    """Decorate an info slide without hiding it: string lights along the top,
-    a snow drift along the bottom and a few faint corner snowflakes - all inside `box`."""
+def festive_layer(bw, bh, seed=0):
+    """The decoration of festive_frame on its own (bw x bh RGBA, transparent where nothing is drawn):
+    string lights along the top, a snow drift along the bottom and a few faint corner snowflakes."""
     from PIL import ImageFilter
-    h, w = img.shape[:2]
-    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
-    bw, bh = x1 - x0, y1 - y0
-    base = Image.fromarray(img, "RGBA")
-    alpha = base.getchannel("A")
     layer = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     # lights
     lh = max(24, int(bh * 0.11))
@@ -347,6 +342,26 @@ def festive_frame(img, box=(0.016, 0.03, 0.87, 0.97), seed=0):
     for cx, cy in ((0.04, 0.2), (0.96, 0.22), (0.05, 0.82), (0.95, 0.8)):
         f = snowflake(int(bh * 0.13), seed=int(rng.integers(0, 40)), color=(235, 245, 255, 120))
         layer.alpha_composite(f, (int(cx * bw - f.width / 2), int(cy * bh - f.height / 2)))
+    return layer
+
+
+def festive_overlay(w, h, box=(0.016, 0.03, 0.87, 0.97), seed=0):
+    """Full-size RGBA overlay (w x h) with festive_layer placed inside box; laid over a slide
+    it gives the same picture as festive_frame."""
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(festive_layer(x1 - x0, y1 - y0, seed), (x0, y0))
+    return out
+
+
+def festive_frame(img, box=(0.016, 0.03, 0.87, 0.97), seed=0):
+    """Decorate an info slide without hiding it: string lights along the top,
+    a snow drift along the bottom and a few faint corner snowflakes - all inside `box`."""
+    h, w = img.shape[:2]
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    base = Image.fromarray(img, "RGBA")
+    alpha = base.getchannel("A")
+    layer = festive_layer(x1 - x0, y1 - y0, seed)
     region = base.crop((x0, y0, x1, y1)).convert("RGBA")
     region.alpha_composite(layer)
     out = base.copy()

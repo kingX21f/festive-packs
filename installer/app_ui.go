@@ -1036,7 +1036,7 @@ func (u *UI) pageQuest() {
 	case q.Xmas == "gone":
 		msg, btn, act = "Echo VR's data on the headset was updated, which took the Christmas screens out. Put them back in?", "Install on Quest", "quest-install"
 	default:
-		msg, btn, act = model+" is connected and ready. Echo VR closes on the headset while the screens go in.", "Install on Quest", "quest-install"
+		msg, btn, act = model+" is connected and ready. Installing takes a minute or two, and Echo VR closes on the headset while the screens go in.", "Install on Quest", "quest-install"
 	}
 	if q.Xmas == "on" {
 		switch q.Started {

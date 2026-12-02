@@ -39,17 +39,38 @@ FRAME_BOX = (0.016, 0.03, 0.87, 0.97)
 SCHEMA = 1
 
 # Echo VR on Quest keeps these screens as ASTC textures inside its data (no patch folder there).
-# Sizes/blocks/mip counts are the game's own (from its texture info), so ours drop in place.
+# The game's own are 8x8 ASTC, which gets blurry and blocky from a distance; ours are 4x4 (4x the detail)
+# with a full set of mip levels, and the app updates the game's texture info to match.
+# "orig_size" = the game's own texture data size, so the app only swaps the texture it expects.
 QUEST = {
     "manifest": "48037dc70b0ecab2",
-    "type": "489bb35d53ca50e9",
+    "type": "489bb35d53ca50e9",       # texture data
+    "meta_type": "e2efe7289d5985b8",  # texture info (size, format, mip levels)
     "slots": {
-        "news.dds": {"name": "4bc2590a55dc5b9e", "width": 2048, "height": 1024, "block": 8, "mips": 12},
-        "poster_a.dds": {"name": "2dfe2e7610506f03", "width": 1024, "height": 1024, "block": 8, "mips": 11},
-        "poster_b.dds": {"name": "3fa6d25bc24a7b01", "width": 4096, "height": 2048, "block": 4, "mips": 1},
+        "news.dds": {"name": "4bc2590a55dc5b9e", "width": 2048, "height": 1024, "block": 4, "mips": 12,
+                     "orig_size": 699104},
+        "poster_a.dds": {"name": "2dfe2e7610506f03", "width": 1024, "height": 1024, "block": 4, "mips": 11,
+                         "orig_size": 349568},
+        "poster_b.dds": {"name": "3fa6d25bc24a7b01", "width": 4096, "height": 2048, "block": 4, "mips": 13,
+                         "orig_size": 8388608},
     },
 }
-ASTC_ENCODER = 1  # bump when astc.py's output changes, so Quest files get rebuilt
+ASTC_ENCODER = 2  # bump when astc.py's output changes, so Quest files get rebuilt
+# Slideshows on Quest: the app re-makes the PC slideshow files (EchoVRCE's posters with lights + snow, already
+# published for PC) in the Quest's format when it installs, so the Quest shows the same slides as the PC.
+# Slots that are empty on PC, or a PC file that doesn't fit, get lights + snow laid over the headset's own
+# slide instead (only our decoration is published for that). "keep" = slides left alone in that case
+# (30-33 are the banners in the staging area, 34 is empty).
+# The slideshows are big (44 slides), so they go from the game's 8x8 to 6x6 ASTC ("out_block"), about
+# 1.8x the memory instead of 4x, still much cleaner from a distance.
+QUEST_DECORATE = {
+    "poster_c.dds": {"name": "a240a2bc051b2f23", "width": 4096, "height": 2048, "block": 8, "mips": 13,
+                     "slices": 7, "size": 19573792, "from_pc": True, "out_block": 6, "out_format": 82},
+    "poster_d.dds": {"name": "a240a4bc051b2f23", "width": 2048, "height": 1024, "block": 8, "mips": 12,
+                     "slices": 37, "size": 25866848, "keep": [30, 31, 32, 33, 34], "from_pc": True,
+                     "out_block": 6, "out_format": 82},
+}
+QUEST_OVERLAYS = 3  # different snow drifts; slide i uses overlay i % 3
 
 
 def sha256(b):
@@ -163,9 +184,35 @@ def build_quest(slot, picture, label, prev_entry, here, force, rel_dir, asset_ur
     gz_name = "quest_" + slot.rsplit(".", 1)[0] + ".astc.gz"
     open(os.path.join(rel_dir, gz_name), "wb").write(gz)
     entry = {"slot": slot, "label": label, "name": spec["name"], "sha256": sha256(data), "size": len(data),
-             "gz_sha256": sha256(gz), "gz_size": len(gz), "url": asset_url(gz_name), "base": {"size": len(data)},
+             "gz_sha256": sha256(gz), "gz_size": len(gz), "url": asset_url(gz_name), "base": {"size": spec["orig_size"]},
+             "meta": {"width": spec["width"], "height": spec["height"], "mips": spec["mips"], "slices": 1,
+                      "format": astc.FORMAT_CODE[(b, b)]},
              "src": key}
     return entry, gz_name
+
+
+def build_overlays(prev, here, force, rel_dir, asset_url):
+    """Lights + snow pictures for the Quest slideshows -> (entries, new_file_names)."""
+    entries, new = [], []
+    prev = {e["slot"]: e for e in prev or []}
+    for k in range(QUEST_OVERLAYS):
+        slot = f"overlay_{k}.png"
+        ov = xmas.festive_overlay(4096, 2048, FRAME_BOX, seed=k)
+        key = sha256(np.asarray(ov).tobytes() + b"overlay1")
+        old = prev.get(slot)
+        if old and old.get("src") == key and old["url"].startswith(here) and not force:
+            entries.append(old)
+            continue
+        buf = io.BytesIO()
+        ov.save(buf, "PNG", optimize=True)
+        data = buf.getvalue()
+        gz = gzip.compress(data, 6, mtime=0)
+        name = f"quest_{slot}.gz"
+        open(os.path.join(rel_dir, name), "wb").write(gz)
+        entries.append({"slot": slot, "label": "Christmas lights", "sha256": sha256(data), "size": len(data),
+                        "gz_sha256": sha256(gz), "gz_size": len(gz), "url": asset_url(name), "src": key})
+        new.append(name)
+    return entries, new
 
 
 def next_version(prev):
@@ -418,6 +465,8 @@ def main():
     prev = json.load(open(src_record, encoding="utf-8")) if src_record else None
     prev_files = {f["slot"]: f for f in (prev or {}).get("pc", {}).get("files", [])}
     prev_quest = {f["slot"]: f for f in ((prev or {}).get("quest_data") or {}).get("files", [])}
+    prev_overlays = ((prev or {}).get("quest_data") or {}).get("overlays", [])
+    prev_decor = ((prev or {}).get("quest_data") or {}).get("decorate", [])
     version = a.version or next_version(prev and prev.get("version"))
     if a.local:
         rel_dir = os.path.join(ROOT, "release", f"v{version}")
@@ -431,8 +480,10 @@ def main():
     # files published somewhere else (an older layout or another repo) get published again
     here = "release/" if a.local else raw
 
-    files, quest_files, uploads, changed = [], [], [], 0
+    files, quest_files, quest_decor, uploads, changed = [], [], [], [], 0
     for slot, spec in content["slots"].items():
+        if spec.get("mode") == "decorate" and slot in QUEST_DECORATE:
+            quest_decor.append(dict(QUEST_DECORATE[slot], slot=slot, label=spec.get("label", slot)))
         print(f"  {slot}: {spec.get('label', '')} ({spec.get('mode')})")
         src = os.path.join(posters, slot)
         if not os.path.exists(src):
@@ -486,6 +537,14 @@ def main():
         print(f"  {slot}: back to EchoVRCE's own screen")
     changed += len(removed)
     changed += len([s_ for s_ in prev_quest if s_ not in {f["slot"] for f in quest_files}])
+    changed += int(prev_decor != quest_decor)
+    overlays = []
+    if quest_decor:
+        print("  Quest slideshows: lights + snow...", end="", flush=True)
+        overlays, new_ov = build_overlays(prev_overlays, here, a.force, rel_dir, asset_url)
+        uploads += new_ov
+        changed += len(new_ov)
+        print(" built" if new_ov else " unchanged")
 
     latest = {
         "schema": SCHEMA,
@@ -494,7 +553,9 @@ def main():
         "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repo": owner_repo,
         "pc": {"target": "bin/win10/asset_patches", "folder": "posters_xmas", "files": files},
-        "quest_data": {"manifest": QUEST["manifest"], "type": QUEST["type"], "files": quest_files} if quest_files else None,
+        "quest_data": {"manifest": QUEST["manifest"], "type": QUEST["type"], "meta_type": QUEST["meta_type"],
+                       "files": quest_files,
+                       "decorate": quest_decor, "overlays": overlays} if (quest_files or quest_decor) else None,
         "installer": (prev or {}).get("installer"),
     }
 
@@ -547,7 +608,7 @@ def main():
     with open(latest_path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(latest, fh, indent=2)
     used = {u.split("/screens/", 1)[1].split("/")[0]
-            for f in files + quest_files for u in (f["url"], f.get("preview", "")) if "/screens/" in u}
+            for f in files + quest_files + overlays for u in (f["url"], f.get("preview", "")) if "/screens/" in u}
     for d in os.listdir(screens_dir):
         if d.startswith("v") and d not in used and os.path.isdir(os.path.join(screens_dir, d)):
             shutil.rmtree(os.path.join(screens_dir, d), ignore_errors=True)

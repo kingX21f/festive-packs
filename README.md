@@ -43,8 +43,10 @@ EchoVRCE's own screens come back exactly as they were.
 > **How it works on Quest:** EchoVRCE on Quest has no screen-patch folder like the PC version, so the app
 > puts the screens into Echo VR's own data on the headset, the way texture-editor tools do. It adds one
 > data file and points Echo VR's file list at it. Only pictures change, nothing about gameplay, and
-> **Remove from Quest** puts the original file list back. On Quest the big center screen and the two
-> lounge posters change; the two slideshows stay as they are.
+> **Remove from Quest** puts the original file list back. The Quest gets the same screens as the PC: the big
+> center screen, the two lounge posters, and both slideshows with EchoVRCE's newer slides (the Echo Master
+> League, the guilds, the Echo VR Lounge Discord) with string lights and snow. The app converts the PC
+> slideshows to the Quest's format while it installs, which takes a minute or two.
 
 **You need:**
 - EchoVRCE installed on the Quest, and Echo VR started on the headset at least once.
@@ -75,7 +77,7 @@ EchoVRCE's own screens come back exactly as they were.
 ### 3. Install
 
 1. On the Quest page, click **Install on Quest**. If Echo VR is open on the headset, it closes.
-   About 10 MB is copied to the headset.
+   It takes a minute or two, and about 100 MB is copied to the headset.
 2. Start Echo VR on the headset and go to the lobby.
 3. With the Quest still plugged in, the Quest page says whether Echo VR loaded the screens the last time it started.
 
@@ -122,9 +124,12 @@ adb shell ls -la /sdcard/Android/media/com.readyatdawn.r15/files/_data/*/rad15/a
 
 **How the install works:**
 1. Echo VR keeps its files in big data packages, plus a file list (`manifests/48037dc70b0ecab2`) that says where each file is.
-2. The app writes the three Christmas screens into one new package, `packages/48037dc70b0ecab2_2`,
-   as ASTC textures, the format the Quest uses, at the same size as Echo VR's own.
-3. In the file list, only the entries for those three screens point at the new package. Echo VR's own packages
+2. The app writes the Christmas screens into one new package, `packages/48037dc70b0ecab2_2`, as ASTC textures,
+   the format the Quest uses. They're in a finer format than Echo VR's own (4x4 ASTC for the center screen and
+   posters, 6x6 for the slideshows, instead of 8x8), so they stay sharp from a distance, and the app updates
+   each screen's texture info to match. The two slideshows are the PC's slides, converted. A slot that's empty
+   on PC keeps the Quest's own slide, with lights and snow laid over it.
+3. In the file list, only the entries for those five textures point at the new package. Echo VR's own packages
    aren't changed.
 4. A copy of the original file list stays on your PC. Removing puts it back and deletes the new package.
 
