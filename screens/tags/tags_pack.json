@@ -1,0 +1,51 @@
+{
+ "note": "Custom tag pictures (our own art). PC: added to EchoVRCE asset patches (app 1.6.1+). Quest: same-size swap of the tag texture.",
+ "tags": [
+  {
+   "name": "c3fd4ba047ffa5a4",
+   "label": "VRML Season 4 tag -> EML S5 Finalist",
+   "art": "EML S5 Finalist",
+   "pc": {
+    "file": "eml_s5_finalist.pc.dds.gz",
+    "size": 1398308,
+    "sha256": "7869beb3a3f4838bc0c55c7deccfa35e3f56bfe1bbac1f221eb6a7c7158978a6",
+    "gz_size": 61335,
+    "gz_sha256": "27b76b574fee4ac7f69b1c52d80579ef56c12690d97a4c407c94704ce5411128",
+    "resource_type": "b3ebe9e0bf0eb81f",
+    "buffer": 1,
+    "base_size": 1398308
+   },
+   "quest": {
+    "file": "eml_s5_finalist.quest.astc.gz",
+    "size": 349600,
+    "sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818",
+    "gz_size": 33320,
+    "gz_sha256": "ce917f6d7d45db038c45b99ebc8b288d2ede5f7ed181fcdd79e21544f1436738",
+    "base_size": 349600
+   }
+  },
+  {
+   "name": "b1f21b5c8a51d7aa",
+   "label": "VRML Season 3 tag -> EML S5 Finalist",
+   "art": "EML S5 Finalist",
+   "pc": {
+    "file": "eml_s5_finalist.pc.dds.gz",
+    "size": 1398308,
+    "sha256": "7869beb3a3f4838bc0c55c7deccfa35e3f56bfe1bbac1f221eb6a7c7158978a6",
+    "gz_size": 61335,
+    "gz_sha256": "27b76b574fee4ac7f69b1c52d80579ef56c12690d97a4c407c94704ce5411128",
+    "resource_type": "b3ebe9e0bf0eb81f",
+    "buffer": 1,
+    "base_size": 1398308
+   },
+   "quest": {
+    "file": "eml_s5_finalist.quest.astc.gz",
+    "size": 349600,
+    "sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818",
+    "gz_size": 33320,
+    "gz_sha256": "ce917f6d7d45db038c45b99ebc8b288d2ede5f7ed181fcdd79e21544f1436738",
+    "base_size": 349600
+   }
+  }
+ ]
+}

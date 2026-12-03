@@ -562,6 +562,30 @@ def main():
                     sys.exit(f"screens/lobby/{f['url']} is missing or damaged - copy the lobby folder again.")
                 lobby.append(dict(f, url=("screens/lobby/" if a.local else raw + "lobby/") + f["url"]))
             print(f"  Quest lobby: {len(lobby)} decoration patches ({pack.get('set', '')})")
+    # custom tag pictures (screens/tags, our own art): on PC they're extra EchoVRCE asset patches (app 1.6.1+),
+    # on Quest a same-size swap of the tag texture (rides along with the lobby files).
+    pc_patches = []
+    tags_path = os.path.join(screens_dir, "tags", "tags_pack.json")
+    if os.path.exists(tags_path):
+        tp = json.load(open(tags_path, encoding="utf-8"))
+        for t in tp["tags"]:
+            for side in ("pc", "quest"):
+                f = t[side]
+                path = os.path.join(screens_dir, "tags", f["file"])
+                if not os.path.exists(path) or os.path.getsize(path) != f["gz_size"]:
+                    sys.exit(f"screens/tags/{f['file']} is missing or damaged - copy the tags folder again.")
+            url = lambda fn: ("screens/tags/" if a.local else raw + "tags/") + fn
+            pc, q = t["pc"], t["quest"]
+            pc_patches.append({"slot": "tag_%s.dds" % t["name"], "label": t["label"], "name": t["name"],
+                               "type": pc["resource_type"], "buffer": pc["buffer"], "sha256": pc["sha256"],
+                               "size": pc["size"], "gz_sha256": pc["gz_sha256"], "gz_size": pc["gz_size"],
+                               "url": url(pc["file"]), "base": {"size": pc["base_size"]}})
+            lobby.append({"slot": "tag_" + t["name"], "label": t["label"], "name": t["name"], "sha256": q["sha256"],
+                          "size": q["size"], "gz_sha256": q["gz_sha256"], "gz_size": q["gz_size"],
+                          "url": url(q["file"]), "base": {"size": q["base_size"]}, "result_sha256": q["sha256"]})
+        print(f"  Tags: {len(tp['tags'])} custom tag picture(s)")
+    prev_tags = sorted((f["slot"], f["sha256"]) for f in (prev or {}).get("pc_patches", []))
+    changed += int(prev_tags != sorted((f["slot"], f["sha256"]) for f in pc_patches))
     prev_lobby = {f["slot"]: f.get("result_sha256") for f in ((prev or {}).get("quest_data") or {}).get("lobby", [])}
     changed += int(prev_lobby != {f["slot"]: f["result_sha256"] for f in lobby})
 
@@ -575,6 +599,7 @@ def main():
         "quest_data": {"manifest": QUEST["manifest"], "type": QUEST["type"], "meta_type": QUEST["meta_type"],
                        "files": quest_files, "lobby": lobby,
                        "decorate": quest_decor, "overlays": overlays} if (quest_files or quest_decor or lobby) else None,
+        "pc_patches": pc_patches,
         "installer": (prev or {}).get("installer"),
     }
 

@@ -6,11 +6,13 @@
 // --source <url|path to latest.json>, --game <EchoVRCE folder> : overrides (testing / unusual installs).
 //
 // On PC it only ever touches EchoVRCE's asset-patch list (bin\win10\asset_patches\manifest.json) and its
-// own files in asset_patches\posters_xmas. EchoVRCE's own posters are never modified.
+// own files in asset_patches\posters_xmas and asset_patches\festive_extra (extra textures such as tags,
+// added as their own festive_... entries). EchoVRCE's own posters and entries are never modified.
 // On Quest (no asset patches there) see quest.go.
 package main
 
 import (
+	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
@@ -31,7 +33,7 @@ import (
 	"time"
 )
 
-var appVersion = "1.6.0"
+var appVersion = "1.6.1"
 
 // urlSlot is filled in by tools/publish.py when it publishes a release (it overwrites the '#'s in the
 // exe with the GitHub address), so the installer never has to be rebuilt to point at a repo.
@@ -75,6 +77,7 @@ type FileEntry struct {
 	// XOR the patch, and must come out as ResultSHA. Nothing of the game's art is published this way.
 	Patch     string `json:"patch,omitempty"`
 	ResultSHA string `json:"result_sha256,omitempty"`
+	Buffer    int    `json:"buffer,omitempty"` // PC patches: which buffer of the game's resource (1 = the picture)
 }
 
 func (e FileEntry) name() string {
@@ -97,13 +100,16 @@ type InstallerInfo struct {
 }
 
 type Latest struct {
-	Schema    int            `json:"schema"`
-	Name      string         `json:"name"`
-	Version   string         `json:"version"`
-	Published string         `json:"published"`
-	Repo      string         `json:"repo"`
-	PC        *Platform      `json:"pc"`
-	QuestData *QuestData     `json:"quest_data"`
+	Schema    int        `json:"schema"`
+	Name      string     `json:"name"`
+	Version   string     `json:"version"`
+	Published string     `json:"published"`
+	Repo      string     `json:"repo"`
+	PC        *Platform  `json:"pc"`
+	QuestData *QuestData `json:"quest_data"`
+	// PCPatches: extra textures (our own art, e.g. tags) added to EchoVRCE's asset-patch list as their own
+	// entries. A separate list so apps from before 1.6.1 never see it.
+	PCPatches []FileEntry    `json:"pc_patches,omitempty"`
 	Installer *InstallerInfo `json:"installer"`
 	base      string         // where latest.json came from (to resolve relative URLs)
 }
@@ -458,7 +464,7 @@ func applyPC(root string, l *Latest, st *State) (string, error) {
 	}
 	// keep a copy of EchoVRCE's list the first time we touch it
 	bk := filepath.Join(stateDir(), "backups", sha256Bytes([]byte(strings.ToLower(root)))[:12])
-	if !exists(filepath.Join(bk, "manifest.json")) && !strings.Contains(man, `"`+xmasFolder+`/`) {
+	if !exists(filepath.Join(bk, "manifest.json")) && !strings.Contains(man, `"`+xmasFolder+`/`) && !strings.Contains(man, `"`+extraFolder+`/`) {
 		_ = os.MkdirAll(bk, 0o755)
 		_ = os.WriteFile(filepath.Join(bk, "manifest.json"), manB, 0o644)
 		_ = os.WriteFile(filepath.Join(bk, "game-folder.txt"), []byte(root), 0o644)
@@ -510,13 +516,157 @@ func applyPC(root string, l *Latest, st *State) (string, error) {
 			defer os.Remove(filepath.Join(ap, xmasFolder, slot)) // after the list no longer points at it
 		}
 	}
+	man, extra, cleanup, err := applyPCPatches(ap, man, l)
+	if err != nil {
+		return "", err
+	}
 	if man != orig {
 		if err := writeAtomic(manPath, []byte(man)); err != nil {
 			return "", err
 		}
 	}
+	cleanup() // files the list no longer points at
 	t.Version = l.Version
-	return fmt.Sprintf("%d Christmas screen(s) on, %d left as EchoVRCE's", applied, kept), nil
+	sum := fmt.Sprintf("%d Christmas screen(s) on, %d left as EchoVRCE's", applied, kept)
+	if extra > 0 {
+		sum += fmt.Sprintf(", %d extra texture(s)", extra)
+	}
+	return sum, nil
+}
+
+// ---- extra textures (tags and such): our own entries in EchoVRCE's asset-patch list
+const (
+	extraFolder = "festive_extra"
+	extraPrefix = "festive_"
+)
+
+func isHex(s string, n int) bool {
+	if len(s) == 0 || len(s) > n {
+		return false
+	}
+	_, err := strconv.ParseUint(s, 16, 64)
+	return err == nil
+}
+
+func marshalNoEscape(v any, indent bool) ([]byte, error) {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if indent {
+		enc.SetIndent("", "  ")
+	}
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return b.Bytes(), nil
+}
+
+// splitPCPatches: EchoVRCE's list -> top level, its own entries, ours.
+func splitPCPatches(man string) (map[string]json.RawMessage, []map[string]any, []map[string]any, error) {
+	var top map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(man), &top); err != nil {
+		return nil, nil, nil, err
+	}
+	var all []map[string]any
+	if raw, ok := top["patches"]; ok {
+		if err := json.Unmarshal(raw, &all); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	var theirs, ours []map[string]any
+	for _, p := range all {
+		if lab, _ := p["label"].(string); strings.HasPrefix(lab, extraPrefix) {
+			ours = append(ours, p)
+		} else {
+			theirs = append(theirs, p)
+		}
+	}
+	return top, theirs, ours, nil
+}
+
+func joinPCPatches(top map[string]json.RawMessage, list []map[string]any) (string, error) {
+	if list == nil {
+		list = []map[string]any{}
+	}
+	raw, err := marshalNoEscape(list, false)
+	if err != nil {
+		return "", err
+	}
+	top["patches"] = bytes.TrimSpace(raw)
+	out, err := marshalNoEscape(top, true)
+	return string(out), err
+}
+
+// applyPCPatches puts the extra textures in asset_patches\festive_extra and makes the list hold exactly those
+// (as entries labelled festive_...). EchoVRCE's own entries are left as they are.
+func applyPCPatches(ap, man string, l *Latest) (string, int, func(), error) {
+	nothing := func() {}
+	top, theirs, ours, err := splitPCPatches(man)
+	if err != nil {
+		if len(l.PCPatches) == 0 {
+			return man, 0, nothing, nil
+		}
+		return man, 0, nothing, fmt.Errorf("EchoVRCE's asset list isn't readable: %w", err)
+	}
+	var want []map[string]any
+	keep := map[string]bool{}
+	for i, e := range l.PCPatches {
+		if !isHex(e.Name, 16) || !isHex(e.Type, 16) || e.Slot == "" || strings.ContainsAny(e.Slot, `/\:*?"<>|`) || e.Buffer < 0 || e.Buffer > 8 {
+			say("  %s: not a valid extra texture - skipped", e.name())
+			continue
+		}
+		label := e.name()
+		dst := filepath.Join(ap, extraFolder, e.Slot)
+		if h, _ := sha256File(dst); h != e.SHA256 {
+			src, err := getFile(l, e, func(f float64) { reportProgress(i, len(l.PCPatches), f, label) })
+			if err != nil {
+				say("  %s: %v", label, err)
+				continue
+			}
+			_ = os.MkdirAll(filepath.Join(ap, extraFolder), 0o755)
+			if err := copyFile(src, dst); err != nil {
+				return man, 0, nothing, err
+			}
+		}
+		keep[e.Slot] = true
+		want = append(want, map[string]any{"label": extraPrefix + strings.TrimSuffix(e.Slot, filepath.Ext(e.Slot)),
+			"type_hash": "0x" + strings.ToUpper(e.Type), "name_hash": "0x" + strings.ToUpper(e.Name),
+			"file": extraFolder + "/" + e.Slot, "buffer_index": e.Buffer, "enabled": true})
+	}
+	cleanup := func() {
+		ents, _ := os.ReadDir(filepath.Join(ap, extraFolder))
+		for _, d := range ents {
+			if !keep[d.Name()] {
+				_ = os.Remove(filepath.Join(ap, extraFolder, d.Name()))
+			}
+		}
+		if len(keep) == 0 {
+			_ = os.Remove(filepath.Join(ap, extraFolder))
+		}
+	}
+	a, _ := marshalNoEscape(ours, false)
+	b, _ := marshalNoEscape(want, false)
+	if bytes.Equal(a, b) || (len(ours) == 0 && len(want) == 0) {
+		return man, len(want), cleanup, nil // already right
+	}
+	out, err := joinPCPatches(top, append(theirs, want...))
+	if err != nil {
+		return man, 0, nothing, err
+	}
+	return out, len(want), cleanup, nil
+}
+
+// stripPCPatches takes our entries back out of EchoVRCE's list.
+func stripPCPatches(man string) string {
+	top, theirs, ours, err := splitPCPatches(man)
+	if err != nil || len(ours) == 0 {
+		return man
+	}
+	out, err := joinPCPatches(top, theirs)
+	if err != nil {
+		return man
+	}
+	return out
 }
 
 func baseMatches(p string, b Base) (bool, string) {
@@ -590,6 +740,7 @@ func uninstallPC(root string, st *State) error {
 	manPath := filepath.Join(ap, "manifest.json")
 	if b, err := os.ReadFile(manPath); err == nil {
 		man := strings.ReplaceAll(string(b), `"`+xmasFolder+`/`, `"posters/`)
+		man = stripPCPatches(man)
 		if man != string(b) {
 			if err := writeAtomic(manPath, []byte(man)); err != nil {
 				return err
@@ -597,6 +748,7 @@ func uninstallPC(root string, st *State) error {
 		}
 	}
 	_ = os.RemoveAll(filepath.Join(ap, xmasFolder))
+	_ = os.RemoveAll(filepath.Join(ap, extraFolder))
 	delete(st.PC, root)
 	return nil
 }

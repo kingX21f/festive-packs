@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Echo VR Christmas Lobby",
-  "version": "2026.12.3",
-  "published": "2026-12-03T21:36:52Z",
+  "version": "2026.12.3.1",
+  "published": "2026-12-03T23:54:30Z",
   "repo": "kingX21f/festive-packs",
   "pc": {
     "target": "bin/win10/asset_patches",
@@ -2119,6 +2119,34 @@
         "type": "b3a48859dea50b62",
         "patch": "xor",
         "result_sha256": "09e29f73d56ac3b78b3dbdaa2c484baab1ea978c8322bb2b420a7f82f7191e10"
+      },
+      {
+        "slot": "tag_c3fd4ba047ffa5a4",
+        "label": "VRML Season 4 tag -> EML S5 Finalist",
+        "name": "c3fd4ba047ffa5a4",
+        "sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818",
+        "size": 349600,
+        "gz_sha256": "ce917f6d7d45db038c45b99ebc8b288d2ede5f7ed181fcdd79e21544f1436738",
+        "gz_size": 33320,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/tags/eml_s5_finalist.quest.astc.gz",
+        "base": {
+          "size": 349600
+        },
+        "result_sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818"
+      },
+      {
+        "slot": "tag_b1f21b5c8a51d7aa",
+        "label": "VRML Season 3 tag -> EML S5 Finalist",
+        "name": "b1f21b5c8a51d7aa",
+        "sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818",
+        "size": 349600,
+        "gz_sha256": "ce917f6d7d45db038c45b99ebc8b288d2ede5f7ed181fcdd79e21544f1436738",
+        "gz_size": 33320,
+        "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/tags/eml_s5_finalist.quest.astc.gz",
+        "base": {
+          "size": 349600
+        },
+        "result_sha256": "c26145b5091be5db655c52c2d25b0e437e51697f999aff8a7a6684559580d818"
       }
     ],
     "decorate": [
@@ -2191,9 +2219,41 @@
       }
     ]
   },
+  "pc_patches": [
+    {
+      "slot": "tag_c3fd4ba047ffa5a4.dds",
+      "label": "VRML Season 4 tag -> EML S5 Finalist",
+      "name": "c3fd4ba047ffa5a4",
+      "type": "b3ebe9e0bf0eb81f",
+      "buffer": 1,
+      "sha256": "7869beb3a3f4838bc0c55c7deccfa35e3f56bfe1bbac1f221eb6a7c7158978a6",
+      "size": 1398308,
+      "gz_sha256": "27b76b574fee4ac7f69b1c52d80579ef56c12690d97a4c407c94704ce5411128",
+      "gz_size": 61335,
+      "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/tags/eml_s5_finalist.pc.dds.gz",
+      "base": {
+        "size": 1398308
+      }
+    },
+    {
+      "slot": "tag_b1f21b5c8a51d7aa.dds",
+      "label": "VRML Season 3 tag -> EML S5 Finalist",
+      "name": "b1f21b5c8a51d7aa",
+      "type": "b3ebe9e0bf0eb81f",
+      "buffer": 1,
+      "sha256": "7869beb3a3f4838bc0c55c7deccfa35e3f56bfe1bbac1f221eb6a7c7158978a6",
+      "size": 1398308,
+      "gz_sha256": "27b76b574fee4ac7f69b1c52d80579ef56c12690d97a4c407c94704ce5411128",
+      "gz_size": 61335,
+      "url": "https://raw.githubusercontent.com/kingX21f/festive-packs/main/screens/tags/eml_s5_finalist.pc.dds.gz",
+      "base": {
+        "size": 1398308
+      }
+    }
+  ],
   "installer": {
-    "version": "1.6.0",
-    "sha256": "42d24ad515489f5ad49a6b2f1c3e3e7af3be4443b7bfbbfaf9645a79d9434416",
-    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.6.0/EchoChristmasLobby.exe"
+    "version": "1.6.1",
+    "sha256": "4f0143bab45efb60726b61ab8b05fec0a95ad06721bdebce9d71b72baeaaee54",
+    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.6.1/EchoChristmasLobby.exe"
   }
 }
