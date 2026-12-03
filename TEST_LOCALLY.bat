@@ -4,7 +4,7 @@ setlocal
 cd /d "%~dp0"
 call tools\findpy.bat || goto :end
 %PY% tools\publish.py --local %* || goto :end
-if exist EchoChristmasLobby-TEST.exe start "" EchoChristmasLobby-TEST.exe
+if exist EchoChristmasLobby-TEST.exe start "" EchoChristmasLobby-TEST.exe --source default
 :end
 echo.
 pause
