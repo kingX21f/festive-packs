@@ -11,7 +11,9 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -23,7 +25,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"sort"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -42,6 +44,22 @@ type QuestData struct {
 	Files    []FileEntry  `json:"files"`               // screens replaced outright. Name = file name hash; Base.Size = the game's size
 	Decorate []QuestDecor `json:"decorate,omitempty"`  // slideshows that get lights + snow laid over the headset's own slides
 	Overlays []FileEntry  `json:"overlays,omitempty"`  // the lights + snow pictures (PNG with transparency)
+	// Lobby decorations: patches ("xor") for the lobby's own textures, streamed mips and lighting. A separate list so
+	// apps from before 1.6.0, which don't know patches, never see them.
+	Lobby []FileEntry `json:"lobby,omitempty"`
+}
+
+// lobbyKey identifies a set of lobby decorations, so a headset that got the screens from an older app
+// still gets the lobby once this app runs.
+func lobbyKey(qd *QuestData) string {
+	if qd == nil || len(qd.Lobby) == 0 {
+		return ""
+	}
+	h := sha256.New()
+	for _, e := range qd.Lobby {
+		io.WriteString(h, e.Slot+"="+e.ResultSHA+";")
+	}
+	return hex.EncodeToString(h.Sum(nil))[:16]
 }
 
 // QuestDecor describes one of the game's slideshow textures (ASTC, all slides and mip levels).
@@ -72,6 +90,7 @@ type QuestState struct {
 	PackageSize int               `json:"package_size"`
 	Applied     map[string]string `json:"applied"`
 	Version     string            `json:"version"`
+	Lobby       string            `json:"lobby,omitempty"` // lobbyKey of the lobby decorations that went in
 	Model       string            `json:"model,omitempty"`
 	When        string            `json:"when"`
 }
@@ -296,6 +315,8 @@ func metaPatch(m questTexMeta, oldSize, newSize int) func([]byte) ([]byte, error
 }
 
 func applyQuest(adb, serial string, l *Latest, st *State) error {
+	// Big installs hold hundreds of MB of textures at once: collect garbage often so memory stays near what is live.
+	defer debug.SetGCPercent(debug.SetGCPercent(25))
 	qd := l.QuestData
 	if qd == nil || len(qd.Files)+len(qd.Decorate) == 0 {
 		return errors.New("Quest screens aren't published yet.")
@@ -312,7 +333,8 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 	}
 	mpath := dir + "/manifests/" + qd.Manifest
 	pkgPath := func(i uint32) string { return fmt.Sprintf("%s/packages/%s_%d", dir, qd.Manifest, i) }
-	steps := len(qd.Files) + len(qd.Overlays) + len(qd.Decorate) + 2
+	all := append(append([]FileEntry(nil), qd.Files...), qd.Lobby...)
+	steps := len(all) + len(qd.Overlays) + len(qd.Decorate) + 2
 
 	// 1. downloads (nothing on the headset changes if these fail)
 	var overlays []image.Image
@@ -339,7 +361,7 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 		data []byte
 	}
 	var files []download
-	for i, e := range qd.Files {
+	for i, e := range all {
 		name, err := strconv.ParseUint(e.Name, 16, 64)
 		if err != nil {
 			return fmt.Errorf("%s: bad name in the published list", e.name())
@@ -357,7 +379,7 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 	}
 
 	// 2. the headset's current file list, and which one to start from
-	step := len(qd.Files) + len(qd.Overlays)
+	step := len(all) + len(qd.Overlays)
 	reportProgress(step, steps, 0, "")
 	say("Reading Echo VR's file list from the headset...")
 	cur, err := adbPull(adb, mpath)
@@ -430,7 +452,15 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 		}
 	}
 	for _, f := range files {
-		e, ok := m.findEntry(typ, f.name)
+		ftyp := typ
+		if f.e.Type != "" { // other file types (streamed mips, texture info) are swapped as-is, same size only
+			t, err := strconv.ParseUint(f.e.Type, 16, 64)
+			if err != nil || f.e.Meta != nil {
+				return fmt.Errorf("%s: bad file type", f.e.name())
+			}
+			ftyp = t
+		}
+		e, ok := m.findEntry(ftyp, f.name)
 		switch {
 		case !ok:
 			say("  %s: not in this version of Echo VR - skipped", f.e.name())
@@ -441,6 +471,40 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 			continue
 		}
 		if f.e.Meta != nil && metaTyp == 0 {
+			continue
+		}
+		if f.e.Patch != "" {
+			if f.e.Patch != "xor" || f.e.Meta != nil || f.e.ResultSHA == "" || f.e.Base.SHA == "" {
+				say("  %s: this app can't use it - skipped", f.e.name())
+				continue
+			}
+			old, err := readFile(e)
+			if err != nil {
+				return err
+			}
+			if sha256Bytes(old) != f.e.Base.SHA {
+				say("  %s: Echo VR's version of this texture is different - skipped", f.e.name())
+				continue
+			}
+			diff, want := f.data, f.e.ResultSHA
+			edits = append(edits, &questEdit{slot: f.e.Slot, label: f.e.name(), typ: ftyp, name: f.name,
+				patch: func(old []byte) ([]byte, error) {
+					if len(old) != len(diff) {
+						return nil, errors.New("size changed")
+					}
+					out := make([]byte, len(old))
+					for i := range old {
+						out[i] = old[i] ^ diff[i]
+					}
+					if sha256Bytes(out) != want {
+						return nil, errors.New("the patched texture didn't come out right")
+					}
+					return out, nil
+				}})
+			continue
+		}
+		if ftyp != typ {
+			edits = append(edits, &questEdit{slot: f.e.Slot, label: f.e.name(), typ: ftyp, name: f.name, data: f.data})
 			continue
 		}
 		addTexture(f.e.Slot, f.e.name(), f.name, f.data, f.e.Meta, int(e.Size))
@@ -530,72 +594,9 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 	}
 
 	// 4. rebuild every frame that holds a changed file, into one new package
-	byFrame := map[uint32][]*questEdit{}
-	var order []uint32
-	for _, ed := range edits {
-		e, ok := m.findEntry(ed.typ, ed.name)
-		if !ok {
-			return fmt.Errorf("%s: its texture info is missing", ed.label)
-		}
-		if byFrame[e.Frame] == nil {
-			order = append(order, e.Frame)
-		}
-		byFrame[e.Frame] = append(byFrame[e.Frame], ed)
-	}
-	sort.Slice(order, func(i, j int) bool { return order[i] < order[j] })
-	var pkg []byte
-	for _, fi := range order {
-		fr := m.frame(int(fi))
-		entries := m.entriesIn(fi)
-		find := func(e evrEntry) *questEdit {
-			for _, ed := range byFrame[fi] {
-				if ed.typ == e.Type && ed.name == e.Name {
-					return ed
-				}
-			}
-			return nil
-		}
-		var orig []byte
-		if !(len(entries) == 1 && entries[0].Off == 0 && entries[0].Size == fr.Len && find(entries[0]) != nil && find(entries[0]).data != nil) {
-			if orig, err = readFrame(fi); err != nil {
-				return err
-			}
-		}
-		var content []byte
-		cursor := uint32(0)
-		for _, e := range entries {
-			if e.Off < cursor {
-				return errors.New("Echo VR's data isn't laid out as expected (files overlap)")
-			}
-			if orig != nil {
-				content = append(content, orig[cursor:e.Off]...)
-			}
-			var b []byte
-			ed := find(e)
-			switch {
-			case ed != nil && ed.data != nil:
-				b = ed.data
-			case ed != nil:
-				if b, err = ed.patch(orig[e.Off : e.Off+e.Size]); err != nil {
-					return fmt.Errorf("%s: %w", ed.label, err)
-				}
-			default:
-				b = orig[e.Off : e.Off+e.Size]
-			}
-			if ed != nil {
-				ed.want = b
-			}
-			cursor = e.Off + e.Size
-			e.Off, e.Size = uint32(len(content)), uint32(len(b))
-			m.setPlace(e)
-			content = append(content, b...)
-		}
-		if orig != nil && int(cursor) < len(orig) {
-			content = append(content, orig[cursor:]...)
-		}
-		stored := zstdStored(content, len(content) <= 1<<19)
-		m.setFrame(int(fi), evrFrame{pkgIdx, uint32(len(pkg)), uint32(len(stored)), uint32(len(content))})
-		pkg = append(pkg, stored...)
+	pkg, err := buildPackage(m, pkgIdx, edits, readFrame)
+	if err != nil {
+		return err
 	}
 	m.addPackage(uint32(len(pkg)))
 	newMan := m.file()
@@ -630,18 +631,30 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 	}
 	qs.ModSHA, qs.Package, qs.PackageSize = sha256Bytes(newMan), pkgIdx, len(pkg)
 	qs.Applied, qs.Version, qs.When = applied, l.Version, time.Now().Format(time.RFC3339)
+	qs.Lobby = lobbyKey(qd)
 	if mm, _ := adbRun(adb, "shell", "getprop ro.product.model"); strings.TrimSpace(mm) != "" {
 		qs.Model = strings.TrimSpace(mm)
 	}
 	st.QuestData[serial] = qs
 	reportProgress(steps, steps, 1, "")
-	n := 0
+	lobbySlots := map[string]bool{}
+	for _, e := range qd.Lobby {
+		lobbySlots[e.Slot] = true
+	}
+	n, nLobby := 0, 0
 	for _, ed := range edits {
-		if ed.data != nil {
+		switch {
+		case lobbySlots[ed.slot]:
+			nLobby++
+		case ed.data != nil:
 			n++
 		}
 	}
-	say("Quest: %d Christmas screen(s) are in. Start Echo VR on the headset to see them.", n)
+	if nLobby > 0 {
+		say("Quest: %d Christmas screen(s) and the lobby decorations (%d of %d files) are in. Start Echo VR on the headset to see them.", n, nLobby, len(qd.Lobby))
+	} else {
+		say("Quest: %d Christmas screen(s) are in. Start Echo VR on the headset to see them.", n)
+	}
 	return nil
 }
 
@@ -676,6 +689,15 @@ func checkQuestBuild(man, pkg []byte, pkgIdx uint32, edits []*questEdit) error {
 	}
 	if m.packages() != pkgIdx+1 {
 		return errors.New("package count")
+	}
+	perFrame := map[uint32]int{}
+	for i := 0; i < m.nC; i++ {
+		perFrame[m.entry(i).Frame]++
+	}
+	for fi := 0; fi < m.nF; fi++ {
+		if f := m.frame(fi); f.Pkg == pkgIdx && f.Len > evrFrameMax && perFrame[uint32(fi)] > 1 {
+			return errors.New("a rebuilt frame is too big")
+		}
 	}
 	for _, ed := range edits {
 		e, ok := m.findEntry(ed.typ, ed.name)

@@ -31,7 +31,7 @@ import (
 	"time"
 )
 
-var appVersion = "1.5.0"
+var appVersion = "1.6.0"
 
 // urlSlot is filled in by tools/publish.py when it publishes a release (it overwrites the '#'s in the
 // exe with the GitHub address), so the installer never has to be rebuilt to point at a repo.
@@ -70,6 +70,11 @@ type FileEntry struct {
 	Preview  string        `json:"preview,omitempty"`
 	Name     string        `json:"name,omitempty"` // Quest: the game's file name hash
 	Meta     *questTexMeta `json:"meta,omitempty"` // Quest: new texture info, when size/format changes
+	Type     string        `json:"type,omitempty"` // Quest: the game's file type hash, when it isn't the texture type (same-size swap)
+	// Patch "xor": the download is a patch, not a picture. The new file is the player's own file (Base.SHA)
+	// XOR the patch, and must come out as ResultSHA. Nothing of the game's art is published this way.
+	Patch     string `json:"patch,omitempty"`
+	ResultSHA string `json:"result_sha256,omitempty"`
 }
 
 func (e FileEntry) name() string {
@@ -632,10 +637,10 @@ func runUpdate(src, game string, interactive bool) (int, error) {
 		}
 	}
 	// keep a Quest that was set up in sync while it's plugged in (never while Echo VR runs on it)
-	if len(st.QuestData) > 0 && l.QuestData != nil && len(l.QuestData.Files)+len(l.QuestData.Decorate) > 0 {
+	if len(st.QuestData) > 0 && l.QuestData != nil && len(l.QuestData.Files)+len(l.QuestData.Decorate)+len(l.QuestData.Lobby) > 0 {
 		if adb := findAdb(false); adb != "" {
 			if serial, _ := questDevice(adb); serial != "" {
-				if qs := st.QuestData[serial]; qs != nil && qs.Version != l.Version {
+				if qs := st.QuestData[serial]; qs != nil && (qs.Version != l.Version || qs.Lobby != lobbyKey(l.QuestData)) {
 					switch {
 					case questGameRunning(adb):
 						say("Quest: Echo VR is running on the headset - updating it later")

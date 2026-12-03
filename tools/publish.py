@@ -546,6 +546,25 @@ def main():
         changed += len(new_ov)
         print(" built" if new_ov else " unchanged")
 
+    # lobby decorations (walls, trims, pillars, geos, goals, balls, lighting): published only as patches
+    # against each player's own Echo VR files (screens/lobby, made from a finished test set), so none of the
+    # game's own art is in the repo. The app checks every patch against the player's file before using it.
+    lobby = []
+    pack_path = os.path.join(screens_dir, "lobby", "lobby_pack.json")
+    if os.path.exists(pack_path):
+        pack = json.load(open(pack_path, encoding="utf-8"))
+        if pack.get("manifest") != QUEST["manifest"]:
+            print("  Quest lobby: made for another Echo VR version - left out")
+        else:
+            for f in pack["files"]:
+                path = os.path.join(screens_dir, "lobby", f["url"])
+                if not os.path.exists(path) or os.path.getsize(path) != f["gz_size"]:
+                    sys.exit(f"screens/lobby/{f['url']} is missing or damaged - copy the lobby folder again.")
+                lobby.append(dict(f, url=("screens/lobby/" if a.local else raw + "lobby/") + f["url"]))
+            print(f"  Quest lobby: {len(lobby)} decoration patches ({pack.get('set', '')})")
+    prev_lobby = {f["slot"]: f.get("result_sha256") for f in ((prev or {}).get("quest_data") or {}).get("lobby", [])}
+    changed += int(prev_lobby != {f["slot"]: f["result_sha256"] for f in lobby})
+
     latest = {
         "schema": SCHEMA,
         "name": name,
@@ -554,8 +573,8 @@ def main():
         "repo": owner_repo,
         "pc": {"target": "bin/win10/asset_patches", "folder": "posters_xmas", "files": files},
         "quest_data": {"manifest": QUEST["manifest"], "type": QUEST["type"], "meta_type": QUEST["meta_type"],
-                       "files": quest_files,
-                       "decorate": quest_decor, "overlays": overlays} if (quest_files or quest_decor) else None,
+                       "files": quest_files, "lobby": lobby,
+                       "decorate": quest_decor, "overlays": overlays} if (quest_files or quest_decor or lobby) else None,
         "installer": (prev or {}).get("installer"),
     }
 

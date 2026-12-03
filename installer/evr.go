@@ -159,7 +159,13 @@ func (m *evrManifest) entriesIn(fi uint32) []evrEntry {
 			out = append(out, e)
 		}
 	}
-	sort.Slice(out, func(a, b int) bool { return out[a].Off < out[b].Off })
+	// Empty files share their offset with the next file, so they go first.
+	sort.SliceStable(out, func(a, b int) bool {
+		if out[a].Off != out[b].Off {
+			return out[a].Off < out[b].Off
+		}
+		return out[a].Size < out[b].Size
+	})
 	return out
 }
 
@@ -185,30 +191,46 @@ func (m *evrManifest) filesIn(fi uint32) []evrFile {
 	return out
 }
 
+// addFrame appends a frame to the frame table and returns its index.
+func (m *evrManifest) addFrame(f evrFrame) int {
+	m.raw = append(m.raw, make([]byte, evrFrameSz)...) // frames are the last section
+	m.nF++
+	m.setFrame(m.nF-1, f)
+	n := uint64(m.nF)
+	m.setSec(evrSecFrames, 5, n)
+	if m.sec(evrSecFrames, 4) < n {
+		m.setSec(evrSecFrames, 4, n)
+	}
+	return m.nF - 1
+}
+
+// evrFrameMax is the most the game's own packer puts in a frame that holds more than one file. The game
+// unpacks such frames into fixed-size buffers, so a bigger one overwrites memory and crashes it.
+const evrFrameMax = 512 << 10
+
 // addPackage bumps the package count and appends the end-of-package entry for the new one
 // (offset = its size, nothing in it), like the entries that close the game's own packages.
 func (m *evrManifest) addPackage(size uint32) uint32 {
 	idx := m.packages()
 	binary.LittleEndian.PutUint32(m.raw, idx+1)
-	oldCount, oldCap, oldLen := m.sec(evrSecFrames, 5), m.sec(evrSecFrames, 4), m.sec(evrSecFrames, 0)
+	oldCount, oldCap := m.sec(evrSecFrames, 5), m.sec(evrSecFrames, 4)
 	m.raw = append(m.raw, make([]byte, evrFrameSz)...) // frames are the last section
 	m.nF++
 	m.setFrame(m.nF-1, evrFrame{idx, size, 0, 0})
 	newCount := oldCount + 1
 	m.setSec(evrSecFrames, 5, newCount)
 	if oldCap < newCount {
-		per := uint64(evrFrameSz)
-		if oldCap > 0 && oldLen%oldCap == 0 {
-			per = oldLen / oldCap // keep whatever length rule this file uses
-		}
 		m.setSec(evrSecFrames, 4, newCount)
-		m.setSec(evrSecFrames, 0, newCount*per)
 	}
 	return idx
 }
 
 // file builds the manifest file: container header + a stored (uncompressed) zstd frame.
 func (m *evrManifest) file() []byte {
+	// section lengths as the game's own file lists have them (some tools write other numbers here)
+	m.setSec(evrSecContent, 0, uint64(m.nC*evrContentSz))
+	m.setSec(evrSecMeta, 0, uint64(m.nM*evrMetaSz))
+	m.setSec(evrSecFrames, 0, uint64(m.nF*evrFrameSz))
 	fr := zstdStored(m.raw, true)
 	out := make([]byte, 24, 24+len(fr))
 	copy(out, "ZSTD")
@@ -243,4 +265,136 @@ func zstdStored(data []byte, singleSegment bool) []byte {
 			return out
 		}
 	}
+}
+
+// buildPackage writes every changed file into one new package (index pkgIdx) and points the file list
+// (m) at it. Frames that hold a changed file are rebuilt; when that would make a frame of several files
+// bigger than the game allows (evrFrameMax), the files that grew move to frames of their own instead,
+// the way the game's own packer lays them out. The caller adds the package to the file list (addPackage).
+func buildPackage(m *evrManifest, pkgIdx uint32, edits []*questEdit, readFrame func(uint32) ([]byte, error)) ([]byte, error) {
+	byFrame := map[uint32][]*questEdit{}
+	var order []uint32
+	for _, ed := range edits {
+		e, ok := m.findEntry(ed.typ, ed.name)
+		if !ok {
+			return nil, fmt.Errorf("%s: its texture info is missing", ed.label)
+		}
+		if byFrame[e.Frame] == nil {
+			order = append(order, e.Frame)
+		}
+		byFrame[e.Frame] = append(byFrame[e.Frame], ed)
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i] < order[j] })
+	type moved struct {
+		e  evrEntry
+		ed *questEdit
+	}
+	var pkg []byte
+	var move []moved
+	for _, fi := range order {
+		fr := m.frame(int(fi))
+		entries := m.entriesIn(fi)
+		find := func(e evrEntry) *questEdit {
+			for _, ed := range byFrame[fi] {
+				if ed.typ == e.Type && ed.name == e.Name {
+					return ed
+				}
+			}
+			return nil
+		}
+		var orig []byte
+		if !(len(entries) == 1 && entries[0].Off == 0 && entries[0].Size == fr.Len && find(entries[0]) != nil && find(entries[0]).data != nil) {
+			var err error
+			if orig, err = readFrame(fi); err != nil {
+				return nil, err
+			}
+		}
+		news := make([][]byte, len(entries))
+		newLen := int(fr.Len)
+		for i, e := range entries {
+			ed := find(e)
+			switch {
+			case ed != nil && ed.data != nil:
+				news[i] = ed.data
+			case ed != nil:
+				b, err := ed.patch(orig[e.Off : e.Off+e.Size])
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", ed.label, err)
+				}
+				news[i] = b
+			default:
+				news[i] = orig[e.Off : e.Off+e.Size]
+			}
+			newLen += len(news[i]) - int(e.Size)
+		}
+		relocate := len(entries) > 1 && newLen > evrFrameMax
+		var content []byte
+		cursor, kept := uint32(0), 0
+		for i, e := range entries {
+			if e.Off < cursor {
+				return nil, errors.New("Echo VR's data isn't laid out as expected (files overlap)")
+			}
+			if orig != nil {
+				content = append(content, orig[cursor:e.Off]...)
+			}
+			b := news[i]
+			if ed := find(e); ed != nil {
+				ed.want = b
+				if relocate && len(b) != int(e.Size) {
+					move = append(move, moved{e, ed})
+					b = orig[e.Off : e.Off+e.Size] // the old copy stays where it was, unused
+				} else {
+					kept++
+				}
+			}
+			cursor = e.Off + e.Size
+			e.Off, e.Size = uint32(len(content)), uint32(len(b))
+			m.setPlace(e)
+			content = append(content, b...)
+		}
+		if orig != nil && int(cursor) < len(orig) {
+			content = append(content, orig[cursor:]...)
+		}
+		if kept == 0 {
+			continue // everything that changed here moved out: the game's frame stays as it is
+		}
+		stored := zstdStored(content, len(content) <= 1<<19)
+		m.setFrame(int(fi), evrFrame{pkgIdx, uint32(len(pkg)), uint32(len(stored)), uint32(len(content))})
+		pkg = append(pkg, stored...)
+	}
+	// files that moved: a frame of their own when big, otherwise packed together within the limit
+	var cur []byte
+	type placed struct {
+		e   evrEntry
+		off int
+	}
+	var pend []placed
+	flush := func() {
+		if len(pend) == 0 {
+			return
+		}
+		stored := zstdStored(cur, len(cur) <= 1<<19)
+		fi := m.addFrame(evrFrame{pkgIdx, uint32(len(pkg)), uint32(len(stored)), uint32(len(cur))})
+		for _, x := range pend {
+			x.e.Frame, x.e.Off = uint32(fi), uint32(x.off)
+			m.setPlace(x.e)
+		}
+		pkg = append(pkg, stored...)
+		cur, pend = nil, nil
+	}
+	for _, mv := range move {
+		b := mv.ed.want
+		e := mv.e
+		e.Size = uint32(len(b))
+		if len(cur)+len(b) > evrFrameMax {
+			flush()
+		}
+		pend = append(pend, placed{e, len(cur)})
+		cur = append(cur, b...)
+		if len(b) > evrFrameMax {
+			flush()
+		}
+	}
+	flush()
+	return pkg, nil
 }

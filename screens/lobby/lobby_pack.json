@@ -1,0 +1,1976 @@
+{
+  "files": [
+    {
+      "slot": "lights_1",
+      "sha256": "e75b6bb11ecfb8c6598db89151cb4672087b1d5b0f8795715a2df0666eafe688",
+      "size": 54312960,
+      "gz_sha256": "5d122603c4e27b24925c746abfe928092366ce693327fd03e4469af4447bae1f",
+      "gz_size": 18638884,
+      "url": "089212916d0ab677.data.xor.gz",
+      "base": {
+        "size": 54312960,
+        "sha256": "f847093d27a24ec698fd83e7450be572545a2a6b2224543affe8a4fede4a7baa"
+      },
+      "label": "Combat side lighting A",
+      "name": "089212916d0ab677",
+      "patch": "xor",
+      "result_sha256": "49bdc853ad0122f1f5231e8322fd79dd622ea533b6ac2321c0c5d52fa1877885"
+    },
+    {
+      "slot": "lights_2",
+      "sha256": "2c0037e4f4dcff46690c3da1b7a5443fdd2b82bdf903a66437c7395febf8c953",
+      "size": 33554432,
+      "gz_sha256": "3ba9fa957ef0fe70b6303b19f5120da70a7a4db08fcd06f739851bf89dfa1af3",
+      "gz_size": 15799908,
+      "url": "42eb8413482b3f59.data.xor.gz",
+      "base": {
+        "size": 33554432,
+        "sha256": "3d40c4847a7554eba786ca24b9f028adf97ff3b2f7aada9f63f5503fb6aee51c"
+      },
+      "label": "Combat side lighting B",
+      "name": "42eb8413482b3f59",
+      "patch": "xor",
+      "result_sha256": "1752e9972a58337323fbe394818c50425c9f8a6a35380889f9f5723971e43839"
+    },
+    {
+      "slot": "lobby_5017_low",
+      "sha256": "c21788b7537d919a9e887e42f63761c90af75668d165b4e3180124e768a9e3d8",
+      "size": 5752,
+      "gz_sha256": "043d6d72b3cc84f3d72c3001e2391be41973c8971e8be5b13a2b15a54ccfe1d7",
+      "gz_size": 5463,
+      "url": "1a8d6fbdd3903cc8.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "39332b10ffebb48a15ce860c0582b9f7c9d286747396b41a0a288d146d07d3f2"
+      },
+      "label": "Light fixtures (low detail)",
+      "name": "1a8d6fbdd3903cc8",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "146d350df4ae6f6a8e41bc96f69703f3e087ed63545343866d26a035a0d6e957"
+    },
+    {
+      "slot": "lobby_5017_m0",
+      "sha256": "6501449bb1f2c3f39c89f1b90526b094e7d50c1d8da98b01fa8fafbc91292b9b",
+      "size": 16384,
+      "gz_sha256": "1e7ced9172412339d9e2124c076661dd6948de39e695cbd1951b4b4d5b765124",
+      "gz_size": 15302,
+      "url": "322824080b779fba.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "459bf91b5a9dbcbd53c8f37d455a7852463a0c01eccee1549d8c40d1c54f5b13"
+      },
+      "label": "Light fixtures (mip 0)",
+      "name": "322824080b779fba",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "aec34d310c98a17f4d2865c28ec6ac8cbbd86be55a2c94f0ffdbd6eae39fcea1"
+    },
+    {
+      "slot": "lobby_5018_low",
+      "sha256": "4695432d354abcb3fc7d2df47e46372eb99bdd034a81c8cf540a433d502969ae",
+      "size": 3032,
+      "gz_sha256": "6f99ff3ebe75b799d4259f9339fabfcea46080d706b10b70e3899c1d42956274",
+      "gz_size": 2822,
+      "url": "1a8d6fbed3903cc8.info.xor.gz",
+      "base": {
+        "size": 3032,
+        "sha256": "73f649b5114cf19c16b37317e26a7a5090181624302a38b578390e397ed73355"
+      },
+      "label": "Light fixtures (close) (low detail)",
+      "name": "1a8d6fbed3903cc8",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "87a0939112c96e24e7b3f0016fa193b965016df0bc7a97390d8d70b9f9fb6da7"
+    },
+    {
+      "slot": "lobby_5018_m0",
+      "sha256": "d09a126656156e648eea36d48d219cae4221eaeac985d5e2dbe6fa30b978e8ae",
+      "size": 8192,
+      "gz_sha256": "d93a167b171c6034552852f00084945a751325791ace67b1078643daced6b730",
+      "gz_size": 7874,
+      "url": "0d4967edf3d8e548.mip.xor.gz",
+      "base": {
+        "size": 8192,
+        "sha256": "980d849d18aeba8145d3dc721992fbba08c25cdd3e4886cedeab1a2ad1b86fe1"
+      },
+      "label": "Light fixtures (close) (mip 0)",
+      "name": "0d4967edf3d8e548",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "a3e3a0bf23169b346600433dcb2b17c8c5ef2f0724ee904e46ae8da469a4fc83"
+    },
+    {
+      "slot": "lobby_5021_low",
+      "sha256": "670783e6136c68b2b0aa852a474a454bd140dff3171ce10fb7e6f78837f6cf47",
+      "size": 3032,
+      "gz_sha256": "41b7ade7c9a461065c20f3231522dce5d0621e63de1a9b025fe8a05ba11717b7",
+      "gz_size": 1760,
+      "url": "1b897d50caccddf3.info.xor.gz",
+      "base": {
+        "size": 3032,
+        "sha256": "ef87048d95b8e2711b6b553309c4be0ced5d91d39cebb19dadc30604e3d09670"
+      },
+      "label": "Staging Area sign (low detail)",
+      "name": "1b897d50caccddf3",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "66c430bfc95accbb3d8484df665198224887143a4424a09c85f591da02e329af"
+    },
+    {
+      "slot": "lobby_5021_m0",
+      "sha256": "296b0bf909fb5cce1595cbfb4cd6d4bea17a22f589250cd634c8a69d9dffa842",
+      "size": 524288,
+      "gz_sha256": "4d7817f02968dfd17506cdf7669bb06041cd695232757898e01e2557ad317292",
+      "gz_size": 42519,
+      "url": "7e457752d63ca0bf.mip.xor.gz",
+      "base": {
+        "size": 524288,
+        "sha256": "6b4fe0161ec4c16005942826675ce3a12bdf42e5bee86255029a0cf0774efa47"
+      },
+      "label": "Staging Area sign (mip 0)",
+      "name": "7e457752d63ca0bf",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "52b27e0400c5c7ddd3c89192e1504f627601a353b18ecf843e4d76c6e1000c9b"
+    },
+    {
+      "slot": "lobby_5021_m1",
+      "sha256": "a9e2d19accc7123aefdc238f061151e0737314b0fd87bc602530a517eeb59b19",
+      "size": 131072,
+      "gz_sha256": "c79e3e52796e4811454b7a32c5c309eee696e0b69d5c3d8b1da487bd3f85e999",
+      "gz_size": 21432,
+      "url": "7e457752d63ca0be.mip.xor.gz",
+      "base": {
+        "size": 131072,
+        "sha256": "cf5d0adc7d4a9ca1794d9e5320e88a4adc935bb3c8fabbfcdf0f689ed08dbfb9"
+      },
+      "label": "Staging Area sign (mip 1)",
+      "name": "7e457752d63ca0be",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "654f39acea4eb599ca9857a80c0f364f363f0fc3002ccdb4d59bf4e84a6f66bb"
+    },
+    {
+      "slot": "lobby_5021_m2",
+      "sha256": "14e2f2773364f59e7084524654c92516ce05b5ea361f976d5b662190e0a50fac",
+      "size": 32768,
+      "gz_sha256": "15700c5119fe944208209891ddfea65ad32690abe67d275ffcfaf03a7bcfb849",
+      "gz_size": 8946,
+      "url": "7b519814b5455707.mip.xor.gz",
+      "base": {
+        "size": 32768,
+        "sha256": "d43ab009ad5c332a8d55ad1252357c69dd49bf0a2fc634276aa7b660bac11d26"
+      },
+      "label": "Staging Area sign (mip 2)",
+      "name": "7b519814b5455707",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "283275237bcd7fd01921b4de1ade1d658a3bbf447d68a7258d58ad8338806851"
+    },
+    {
+      "slot": "lobby_5021_m3",
+      "sha256": "31dcb976b3943f37a6eb5eb52f2ba9c24d1c6a5b9600959e5d055be2ee92ef0b",
+      "size": 8192,
+      "gz_sha256": "815af05d4d765898cc84441200b26e8b5a59d1fd8463b45f7afd8275afb3c1bc",
+      "gz_size": 3489,
+      "url": "7b519814b5455706.mip.xor.gz",
+      "base": {
+        "size": 8192,
+        "sha256": "42a71af58c9ac778f0e8a66221be707bb2f2dcdca78fffb42b0325849f24d273"
+      },
+      "label": "Staging Area sign (mip 3)",
+      "name": "7b519814b5455706",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "cf3c97b9eb6fd3dfa9b92dd701cab981f232ecfacdb806767851bd2dc90ec2fe"
+    },
+    {
+      "slot": "lobby_5068_low",
+      "sha256": "26b86085afcd91ab516bf104c451a99c3a7001d08238f1b6b2c5331915cec146",
+      "size": 5752,
+      "gz_sha256": "8ce527134743841015ab4c0f0a277b8dbf3e88df47256853a980af2e7a43de9c",
+      "gz_size": 5397,
+      "url": "5d1c0f10e498616e.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "928b4cbd8cd7d20c1208d3bd5cd0e7307f53b159d800fd409a408d8ddcd8d512"
+      },
+      "label": "Blue goal (low detail)",
+      "name": "5d1c0f10e498616e",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "efdb9ce8bace5a0aeab1fcbc1c776a3fe966c61b266ad13df1c8621363d48d8a"
+    },
+    {
+      "slot": "lobby_5068_m0",
+      "sha256": "6c8257335a0170ab6c0eefd8b4c04cd8ee03823a79573b690b46a533d1c8be1e",
+      "size": 262144,
+      "gz_sha256": "cf7d91392e36732e5eb43f5103a275b67aa15a1355a6f077a88305986cba7a44",
+      "gz_size": 241330,
+      "url": "52032674613c5eec.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "fad6632153984431bcf62bdcd2485ba013df773122a929f360dfe372f73da211"
+      },
+      "label": "Blue goal (mip 0)",
+      "name": "52032674613c5eec",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "46b41345a4e089791ac02ae7d82f802fa5109a3b7f01a9a68612e00865d936c9"
+    },
+    {
+      "slot": "lobby_5068_m1",
+      "sha256": "ad3ab1b97d915fe98d79a8c3688649f8c9c17b32ef796bb52578d8c6c95b79e6",
+      "size": 65536,
+      "gz_sha256": "5a63eb974bde7e1d9fe90b51dd3011c14d1de00becae06ecebf45987b0753249",
+      "gz_size": 63398,
+      "url": "161c4796aa3b340b.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "5f7a541d1e84ac9077b9062c5ed45024c5867f530bdeded70dcdc0cf86443616"
+      },
+      "label": "Blue goal (mip 1)",
+      "name": "161c4796aa3b340b",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "5d0df127cc9e08b2da3084051df9026babd03e2589bdf8813e1f12670952c108"
+    },
+    {
+      "slot": "lobby_5068_m2",
+      "sha256": "5c40d0fda3264a4d19b311d6dcdf1baa8cd0556ac78d82f1646095c99d6354cc",
+      "size": 16384,
+      "gz_sha256": "d8e59ee18830a6457c94d7fe5daefaa5b94d97545afee2f24137fd04e62e95af",
+      "gz_size": 15831,
+      "url": "161c4796aa3b340a.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "658814119f94ffd24e92da1929f8aaab2ed4819cf682cf198705c8ca6159315d"
+      },
+      "label": "Blue goal (mip 2)",
+      "name": "161c4796aa3b340a",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "e90e348e164599d4197b5257723d963bcef3cbb4e495d0b21f71d5d4b74d1fd9"
+    },
+    {
+      "slot": "lobby_5069_low",
+      "sha256": "8e29ea274be58b91644a611527b82ea68fffdd3597af6e657356356db69c339b",
+      "size": 5752,
+      "gz_sha256": "e118c249250b6703f61ff2080eb4cb8a45ce0c9ead0030b464fe59d9ecd01f22",
+      "gz_size": 5282,
+      "url": "5e9a17e430a16e00.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "68051aa98d47110905782d4232b1825a5f35c1ae8de16438246a5dc9d66feba6"
+      },
+      "label": "Blue goal (close) (low detail)",
+      "name": "5e9a17e430a16e00",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "63ae914c7962b98f5226c4e7c7ef0ab958caae0699d1cea2aa56c03faf7c4676"
+    },
+    {
+      "slot": "lobby_5069_m0",
+      "sha256": "c47d707dbcee59238553f7e24049c1b677a3736280166d1fab1d65b263f83df5",
+      "size": 262144,
+      "gz_sha256": "73addbc0a41e4c78350607e21e52862e120080e37199bdfbb58216a03941af55",
+      "gz_size": 224596,
+      "url": "0a4ce3f7214c8968.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "f9b8928384a12a198875c00c1e4fb2f509180b8909189760e5e4dd6549f64f75"
+      },
+      "label": "Blue goal (close) (mip 0)",
+      "name": "0a4ce3f7214c8968",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "5714e002fc53cbabe88fd9172a716d66cb4cd840bdda816562491703c10bbfcd"
+    },
+    {
+      "slot": "lobby_5069_m1",
+      "sha256": "fccacdb83035da9a84d4ff7c185b1920961bd300a0f31a2d5e3501fb58c0eae4",
+      "size": 65536,
+      "gz_sha256": "6a413f60bb24c1a3b8f93be36c8b59b8fc0f9f278fb5dbfc97ccee1494b6a5c4",
+      "gz_size": 60511,
+      "url": "1c48732d150ed761.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "9fb2bfbca16427200548bde5e9dd9341982b24791a4d45f1106ca4785d0e2ed1"
+      },
+      "label": "Blue goal (close) (mip 1)",
+      "name": "1c48732d150ed761",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "7d58859a548af80672376166f6f86f55d9f1ea2cbc3eed0b731799e23580780f"
+    },
+    {
+      "slot": "lobby_5069_m2",
+      "sha256": "d489a3f102045e778d99d5221f01bbb9f763abe7a81d9e341b5a339e3e222ad6",
+      "size": 16384,
+      "gz_sha256": "fd1f518f6be1108289c86b0b0ca0e42475692735360a4bb2f596a91b782cf01f",
+      "gz_size": 15429,
+      "url": "1c48732d150ed760.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "109bd45951e739d5cca0d5e7ba3213fe10ae860e1b1d2eaec9581dafbfeec0ff"
+      },
+      "label": "Blue goal (close) (mip 2)",
+      "name": "1c48732d150ed760",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "9a195cc337dd9102226b07ae629e0f3527db07386a500a62f62643c66c852a1d"
+    },
+    {
+      "slot": "lobby_5088_low",
+      "sha256": "85f650e569cec7c6c3d92adcf022e14481c6449af8612c36a1b2463c76c5b7b0",
+      "size": 5752,
+      "gz_sha256": "39a4e5c02c1cdd69860a8e79a7937aaf5589a98e2117547cf1a37532232fae82",
+      "gz_size": 4140,
+      "url": "79c3c3f46a9afc29.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "b0324b94150e04552b0ecadcfbafcd03269996fe8646ca20037945f9ff13e76d"
+      },
+      "label": "Area signs (low detail)",
+      "name": "79c3c3f46a9afc29",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "d9a006f65073a217b039591606d156132430b1d4f16a66c8701b54223483fb71"
+    },
+    {
+      "slot": "lobby_5088_m0",
+      "sha256": "8bd9da61cdf7e3e2ed65da2de6023337569670d26fd2574e18b616938174f2ba",
+      "size": 4194304,
+      "gz_sha256": "805aa9c7b91235ef58b6135176726e72f3d55e4e5c2b4796b52580c9aa1fa2d5",
+      "gz_size": 310480,
+      "url": "7305b799c1b33da4.mip.xor.gz",
+      "base": {
+        "size": 4194304,
+        "sha256": "84831cb5b111e2b4f3665c8ed0d718aa60ffa9e8d9cf8d3eb49a20c27105151a"
+      },
+      "label": "Area signs (mip 0)",
+      "name": "7305b799c1b33da4",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "5bf833f54019aad5fd07552eecfa1f46fd03ad5bb7119e3cd8051781d7986779"
+    },
+    {
+      "slot": "lobby_5088_m1",
+      "sha256": "ca70abbc4d328edbeb2ddea093de735a6b6ebb75f8b110d9cf5245959830774a",
+      "size": 1048576,
+      "gz_sha256": "9c4d3a65e42eae5de313d2e8a4593e6cb01a4e07430a7780bdfd2827a2f21cc0",
+      "gz_size": 139098,
+      "url": "7305b799c1b33da7.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "589cb80753da9bcf88d3b95e8648ced8020a399467683cc206074bacaaf57a75"
+      },
+      "label": "Area signs (mip 1)",
+      "name": "7305b799c1b33da7",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "b404d52277d7c22d411e30582ecfafb999ef7b2a1a009716500316b2d569e831"
+    },
+    {
+      "slot": "lobby_5088_m2",
+      "sha256": "5f7f6ef9a4c0cad212b84ed0b2c2cb8189ffb6f9f811c097436d0ee1f5f3c401",
+      "size": 262144,
+      "gz_sha256": "5ac21d7a9cfba314ec35a423d9176dc2022f04ddcab9ea775cd0d94055476256",
+      "gz_size": 54529,
+      "url": "7305b799c1b33da6.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "998922cf42d252f4a8d39f7e75a5ce2467743578cfe6b1be28c6abd4a6d442db"
+      },
+      "label": "Area signs (mip 2)",
+      "name": "7305b799c1b33da6",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "e209c4375dfe0fb8f7efac0047f9c1e9c2f40261b956293ec7631b8a1e0f031d"
+    },
+    {
+      "slot": "lobby_5088_m3",
+      "sha256": "8728b4bfd462452ce28edf2e53980706cb9a0aebbd96d1bc73ed66cbea172e06",
+      "size": 65536,
+      "gz_sha256": "1d5c541c18ab0b0e373c5285aace2b188e0aa4ac600a48a7490d33a3f45cbdcb",
+      "gz_size": 21410,
+      "url": "4775c3d0f76fb117.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "90268444760a4a8c74d9280ef863ded09c9f5c066064375fe6ee1e1a85b46da3"
+      },
+      "label": "Area signs (mip 3)",
+      "name": "4775c3d0f76fb117",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "88a386df46bea91d351ad40d03f8724f5667813fcd07d6449104fbb0f3eb1e07"
+    },
+    {
+      "slot": "lobby_5088_m4",
+      "sha256": "e580312418cfe38693fa100d57e9ec18ec6a76f5b1d5076399dfc175af89a40c",
+      "size": 16384,
+      "gz_sha256": "0b38d32fd969a86afe43612fffebc09d3e59adfb2b0a708616dd045f9a3cf820",
+      "gz_size": 7871,
+      "url": "4775c3d0f76fb116.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "364ba540963155d26283bbf09b9aae50c0bab6d72bbc1cecfc305b8bbabc8297"
+      },
+      "label": "Area signs (mip 4)",
+      "name": "4775c3d0f76fb116",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "c3dc9680ba04d710be965e78386b1d6aebbaf2aa2a8e4e60d1f30318f5078eb1"
+    },
+    {
+      "slot": "lobby_5112_low",
+      "sha256": "e8ab2fa1382b6bb40fc3618e2916d940183d28e93f747054e032128ed438109b",
+      "size": 5752,
+      "gz_sha256": "7e0502b9124581e9962390afeb40de6834ec7d391a05e9fa7daf7223c4d05c6f",
+      "gz_size": 5281,
+      "url": "8e338a0c388bee08.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "cdc4d699744ed6c1572b037fce14e4253d2a0eb40436ab16f477eb2fa480918b"
+      },
+      "label": "Blue goal (mid) (low detail)",
+      "name": "8e338a0c388bee08",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "d854cb7016d7efb488ae0c8ddcf39779ffd77eb284a0cde9c2633d1040ba898a"
+    },
+    {
+      "slot": "lobby_5112_m0",
+      "sha256": "3c9dc38c1ea0ec7af77e5ee093927f2b976d5b28ac1022670d562e5e0bcccc39",
+      "size": 65536,
+      "gz_sha256": "579a394bf7fffab159037d7e13aeec7d786b2f3e36094ed538351b3c537d8e58",
+      "gz_size": 59072,
+      "url": "b773569c3446fa13.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "c4a8f7a547f17306db1958a38dcfbd54afbfd9f0177b1d0abb89ac4c148872b2"
+      },
+      "label": "Blue goal (mid) (mip 0)",
+      "name": "b773569c3446fa13",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "0d6ae999b181a20c5ebdf27871093021d790ef3fcfdba1db257d2da5b1483f17"
+    },
+    {
+      "slot": "lobby_5112_m1",
+      "sha256": "697409c9c7982b6f89e889a7d807b7549fe79dd276b6ffc00bd6c122731cf294",
+      "size": 16384,
+      "gz_sha256": "e3307da8198fac0a8dae99311334782f7f84793b26744b34798a4959570252d0",
+      "gz_size": 15557,
+      "url": "b773569c3446fa12.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "999b48be43f21e1ce95b6bf5d38a67dc12d6d7190ff476ec39702bb279fd960d"
+      },
+      "label": "Blue goal (mid) (mip 1)",
+      "name": "b773569c3446fa12",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "e2a8a9df8b1ac8a67b9ccbe43710780c60a9f12bbb3a2371ad56c29880461b28"
+    },
+    {
+      "slot": "lobby_5113_low",
+      "sha256": "a1f3c0d833d16a732791b50122d4b97b7697dfd654a2d98ab2db61bc1ce19ed2",
+      "size": 5752,
+      "gz_sha256": "4fc49003eabacd761265704f45665b00cfa41d72a0e0b4760e2d32504c6024cd",
+      "gz_size": 5307,
+      "url": "8e338a0d388bee08.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "ab8093f57efbffe0b3b123cc06b34af7fd75bc6315f69741f313f065c26d26fb"
+      },
+      "label": "Blue goal (far) (low detail)",
+      "name": "8e338a0d388bee08",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "ed1464e7f137d7dc81c76cd476964f2914d1283285398c3088ea6d252770cb8f"
+    },
+    {
+      "slot": "lobby_5113_m0",
+      "sha256": "75352f4d4d33feaa93b013080aa62a157bcd8835087560abf6e857d2b2703a43",
+      "size": 16384,
+      "gz_sha256": "6b193e4485e898786a266f9e8d648af490f6c0e177bd0cee43ccafe43b9ad56e",
+      "gz_size": 15011,
+      "url": "a25397c09c23d3bc.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "7c31c3f520abee27add029f10a157030da2f96d28956e63e02aa7541fe4f9963"
+      },
+      "label": "Blue goal (far) (mip 0)",
+      "name": "a25397c09c23d3bc",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "8a0145036af9b1194394686ae0e0eaf84086d76778534c6827fab40057ad5428"
+    },
+    {
+      "slot": "lobby_5125_low",
+      "sha256": "af1c44daae6aac035034dd40d7eab0e02adbfabefec8f195459791d43bf5c024",
+      "size": 792,
+      "gz_sha256": "22e8a031d4f9d260ef09a2a2b52d99c9fb3a3519e407b0203e85d3498d33149a",
+      "gz_size": 580,
+      "url": "9f697b749c2bd364.info.xor.gz",
+      "base": {
+        "size": 792,
+        "sha256": "cc72ce5285766f184410767220bd8ff494734e003a34178c2b26706043e09c7a"
+      },
+      "label": "Lobby walls, floors and trim lights (low detail)",
+      "name": "9f697b749c2bd364",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "b88b9c17c147c2d0a5c2190e1ed421cf4ada271a4c0c2ad2eada0f63d79e3abb"
+    },
+    {
+      "slot": "lobby_5125_m0",
+      "sha256": "42d41664cfc144deca20d471b595f462f29a0ad693e22539e5607d4d3895127d",
+      "size": 4194304,
+      "gz_sha256": "68c2e714134954d1b14aa9e9b88225f3bf14e45a91d5c1ab74d74c27ea5c3fbe",
+      "gz_size": 1109770,
+      "url": "d71cf8810b67eba8.mip.xor.gz",
+      "base": {
+        "size": 4194304,
+        "sha256": "7ff0ba708dec4a6696b72f7471e7c728a5e80d0872f55db68bf031ab941440c4"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 0)",
+      "name": "d71cf8810b67eba8",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "bb2ffd60460aa4eab5b67ef2e3f9077e7d943eaf106ef1d8e575bac2bbb22f2b"
+    },
+    {
+      "slot": "lobby_5125_m1",
+      "sha256": "45612072a3dc1e20ea304efe705cdced67010beb1e1e78fb642b8be15a57c40b",
+      "size": 1048576,
+      "gz_sha256": "d22ffe5e75ee45c68f438eddaa51c2ea6cd022ecf2f26accc819a3748609bdab",
+      "gz_size": 407254,
+      "url": "d71cf8810b67ebaf.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "0caa6b76b45787fb07b084794fe3971114ebc3de4babd6c7b3562893191cc2ea"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 1)",
+      "name": "d71cf8810b67ebaf",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "7dba8f64b1748526a09c2741b2c9be213be03370ad6f880ba81d2aa8dd7bead6"
+    },
+    {
+      "slot": "lobby_5125_m2",
+      "sha256": "0865a952ffbc7e08b317c24c29bbab6f38fa9a37978d41749f2c951a7f9259a6",
+      "size": 262144,
+      "gz_sha256": "abd16f309e09d1777dd89d115ee39b2932fde942268cfe3921418b265204c83c",
+      "gz_size": 135090,
+      "url": "d71cf8810b67ebae.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "590c83ff9691d6c5b33ea824cd9e8ed87ba25783c0376806078502eaee6bdeda"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 2)",
+      "name": "d71cf8810b67ebae",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "9bf857dbc40cbeaeaad0d16e2d9697102b502a15993928ef3ab077aba0e1b97c"
+    },
+    {
+      "slot": "lobby_5125_m3",
+      "sha256": "ca8c61bd2d9bcd30718967294ea30102564f37da3fdce498cda674c2a27d6681",
+      "size": 65536,
+      "gz_sha256": "9dbc7614226a91ed5a093a123610a49fe171b07214fef098c8b534c30584bdc1",
+      "gz_size": 34860,
+      "url": "d71cf8810b67ebad.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "26f09250d71b0f7500d729e301d4b6d24c07e5008ed9dcdca4c858ac8c0f0caa"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 3)",
+      "name": "d71cf8810b67ebad",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "d374d71be91abdea1d121dd6177c7227f8d4f4a7bab572dbc8818cdba3bf81b8"
+    },
+    {
+      "slot": "lobby_5125_m4",
+      "sha256": "e94d5c18d718a138cbd0ebdbaa8a800dba57aecf3de0952da46232c2fc813c74",
+      "size": 16384,
+      "gz_sha256": "3fe3f5ba0096140d17c8652e42f98f2e8dee43b2d28df75c4c3300762bab7646",
+      "gz_size": 9762,
+      "url": "d71cf8810b67ebac.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "db447b16cea21c0198683d452a0f32d7bcb3c8372a2b716560729706907e0d26"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 4)",
+      "name": "d71cf8810b67ebac",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "970cc6a4d91f03d67297b6066446f2c596addedf2a240d0f94327be4b3eb0c8f"
+    },
+    {
+      "slot": "lobby_5125_m5",
+      "sha256": "dcd4ab08452a8abc65285359524a16f36ec53a89bd7bc9b4c243b426e6c5273e",
+      "size": 4096,
+      "gz_sha256": "c312a52694b1491869592d89d3524f4a7a54cfb514353f3ce5d23da38f431d37",
+      "gz_size": 3147,
+      "url": "36f27c8234439dd3.mip.xor.gz",
+      "base": {
+        "size": 4096,
+        "sha256": "acf943de15dde7c5f83f3bcd22fbdc22a454320e12672688fe0cf3812afaa529"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 5)",
+      "name": "36f27c8234439dd3",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "43c270ac0787196c13f1cb828b19bfa66e226eb67d6d4a81593e98d771325828"
+    },
+    {
+      "slot": "lobby_5125_m6",
+      "sha256": "70c3c4fa5c8df0a8f10b6f214293d2e24b380006a5487600e0a0cae51b94bdaa",
+      "size": 1024,
+      "gz_sha256": "f0f0a5e2b678e3e0acf4749fce58e83dee2e231c0d818084b4aa7cdd81f11b8b",
+      "gz_size": 823,
+      "url": "36f27c8234439dd2.mip.xor.gz",
+      "base": {
+        "size": 1024,
+        "sha256": "aeae943d4598e2d7dbc160b33153bbbd1e180c127c2d98557d08fc74cf709d45"
+      },
+      "label": "Lobby walls, floors and trim lights (mip 6)",
+      "name": "36f27c8234439dd2",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "b26ebe23070579aa195601a18806a6273e4d88330b29f438780e2e58c5e609b0"
+    },
+    {
+      "slot": "lobby_5132_low",
+      "sha256": "9fa106cc70988a4595af2c0637a6800eb888ec5c015848c64e54058789948d9f",
+      "size": 11208,
+      "gz_sha256": "cfc219eeb14d03ccdd9ecb7d5aa1acff13ac3a40e8d4a5d633bb5bed204ff7e2",
+      "gz_size": 10205,
+      "url": "a4f6a5c04a2e95f6.info.xor.gz",
+      "base": {
+        "size": 11208,
+        "sha256": "82d7e631f96f69325acf22feb60bc71b193c75efc0aa792becb1350301a1d862"
+      },
+      "label": "Geos (low detail)",
+      "name": "a4f6a5c04a2e95f6",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "d1af943f7145193f0d440a8ead40fde3ec4fbe8d8e1391777d39eeaac48a0d10"
+    },
+    {
+      "slot": "lobby_5132_m0",
+      "sha256": "99903a655ff80703ec4632a2bcfba5ed04bd62ae702b8f2bd372629fe648b256",
+      "size": 8388608,
+      "gz_sha256": "6c2c101812cfdc6866e086fa07730a67bae263ed180b0b1d3faadd1a7bebda1e",
+      "gz_size": 5286038,
+      "url": "522838541958b9f4.mip.xor.gz",
+      "base": {
+        "size": 8388608,
+        "sha256": "902b7cb5ee0e16d75def59fc91349d5682f934868a9ba22abe4003e6b7cda605"
+      },
+      "label": "Geos (mip 0)",
+      "name": "522838541958b9f4",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "3e052f0c780500a1e55086eb3a7ce3b4d77c32c3a1386d4dbe6d07f81a8a21c3"
+    },
+    {
+      "slot": "lobby_5132_m1",
+      "sha256": "653ec19af1ef398860f0842869d471180fe2c8000c8a010ef2e8604b1e3e999e",
+      "size": 2097152,
+      "gz_sha256": "e53724d1bffc8c724927edfe6cc3b57da92492e5902c3c8ed9f039380f7fe3b2",
+      "gz_size": 1513887,
+      "url": "522838541958b9f7.mip.xor.gz",
+      "base": {
+        "size": 2097152,
+        "sha256": "81fd5718318a5ba0a964cd5d9d04cc0a3070c6ab3790019db0e1be4e8cac22fb"
+      },
+      "label": "Geos (mip 1)",
+      "name": "522838541958b9f7",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "9fd93ae36da6f2103630a28833c21fa2418ae61b7d219ce5ac1bd8390abf104c"
+    },
+    {
+      "slot": "lobby_5132_m2",
+      "sha256": "9b3b147f25eed1426ac950a12523b9301f18be28b337912101e06b3fca2bf45d",
+      "size": 524288,
+      "gz_sha256": "ef40ff1125c0c3f8db8ce54188e43db0deebd3b54b17371392019395f47be8b8",
+      "gz_size": 387475,
+      "url": "522838541958b9f6.mip.xor.gz",
+      "base": {
+        "size": 524288,
+        "sha256": "313ff95b0b7ae9b1fb414ae935d1189c0c5271e87cca46042ca9842602c918e6"
+      },
+      "label": "Geos (mip 2)",
+      "name": "522838541958b9f6",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "1f99deceda58bb96d44f4c824049e24dbc18c6d12bbdfb13beb9402b9ea09258"
+    },
+    {
+      "slot": "lobby_5132_m3",
+      "sha256": "a84853ea24362fa24de2259244675da918bb896cc5674fcf81c56126a30e877c",
+      "size": 131072,
+      "gz_sha256": "e86a3f599e2570e279a62dbafb22e8cdb5113dedc38a7605c760f0b8b80b9f62",
+      "gz_size": 101960,
+      "url": "cfa2b4440c382fbd.mip.xor.gz",
+      "base": {
+        "size": 131072,
+        "sha256": "7a2a569ca37588ebb2feb5f8a176959a930270ed75c2ba58bb6f76485a014a77"
+      },
+      "label": "Geos (mip 3)",
+      "name": "cfa2b4440c382fbd",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "6ced70bf8f67aea55c0479aa970777eeefdb6373f54cd0aadbdaeb4b0da3e6d1"
+    },
+    {
+      "slot": "lobby_5132_m4",
+      "sha256": "8607c9222ffced399502732f2793c67303447f23fde94e4ed80dbe6ab3348451",
+      "size": 32768,
+      "gz_sha256": "1e39881bf42aa56a6b4a6cb1d8de42ae2847b47dadbf69d3c299be1b2a61071e",
+      "gz_size": 28039,
+      "url": "cfa2b4440c382fbc.mip.xor.gz",
+      "base": {
+        "size": 32768,
+        "sha256": "e55524eb752bc7bdaf5373e424b2a3425a59a27b0cc1b6ff45791808989ee90a"
+      },
+      "label": "Geos (mip 4)",
+      "name": "cfa2b4440c382fbc",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "ec926d1a422c20a343feb21aeb0e3143a671e30da3e496df0543b75fd5cbad27"
+    },
+    {
+      "slot": "lobby_5138_low",
+      "sha256": "af6c64d084d384cf695bbf51a803234b008a5056f08c3a76a80405011412e1d6",
+      "size": 5752,
+      "gz_sha256": "bfe45ee26c1c389f054b2b612f3e27c9cef94d5a0543abf8cd845920c0872d6b",
+      "gz_size": 5511,
+      "url": "addb856c20f50470.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "27749174b54c87d4d463fd4b0828aef4425ead251247ac20f83faf2aa3b96ae7"
+      },
+      "label": "Ball (low detail)",
+      "name": "addb856c20f50470",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "1f656ac75e597d5fdde41bea951e86c30b9f17413d77860d5bf32acced9405a6"
+    },
+    {
+      "slot": "lobby_5138_m0",
+      "sha256": "759f917dcf6d4def9046e63b61b161a708dde1beeeaa399f4b6edc6c0cf6f9f5",
+      "size": 262144,
+      "gz_sha256": "a62991a134d78748af7ba739b577152f8eee7d6011682c4dd49c58b3b23ddffe",
+      "gz_size": 255387,
+      "url": "c98022377cbfac34.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "38def5c436a1e72c08e10c324dd130493b4338c9200b9fb4a7b64f777e35ffd1"
+      },
+      "label": "Ball (mip 0)",
+      "name": "c98022377cbfac34",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "a834d2fe3d25c87245afc13c6f25bbda002caec2be94a6a2f19ae4100f1e8cc0"
+    },
+    {
+      "slot": "lobby_5138_m1",
+      "sha256": "d693143d0080f2f864dfc32c6a28522fb998306ea13299411e43c2770b4b2ab9",
+      "size": 65536,
+      "gz_sha256": "f7140ddb9f2bbe6e928e083ed1b0bb7cd338453497c25edc3a7a0e6d6927f3b7",
+      "gz_size": 64787,
+      "url": "4a13b2c8dd2cc8c3.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "251f2527ba9635fe683634c2030da32df2e38e2b3e8d8b8709f406ed179faa94"
+      },
+      "label": "Ball (mip 1)",
+      "name": "4a13b2c8dd2cc8c3",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "2d81d22c27668a7727b45830ee630b82e0a37e92bd1a585f2074fd739eb40735"
+    },
+    {
+      "slot": "lobby_5138_m2",
+      "sha256": "5e5af2e53715aafa2e8a802466156094ef00042c514c0094a5380c251adf0f52",
+      "size": 16384,
+      "gz_sha256": "d8c066d30ddb356e83be6370f2961134d368d0f0801a4eb3a8ddd2f3db2f1af4",
+      "gz_size": 16286,
+      "url": "4a13b2c8dd2cc8c2.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "48f3e9ad3a6c5e4a2f96ff29fc8c19bc8ce10a6a5c865a771a533e9cdd7b670d"
+      },
+      "label": "Ball (mip 2)",
+      "name": "4a13b2c8dd2cc8c2",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "d2afff0bf56bb040ab96bdb4057580ca1e9c0a8b7b13d9c31ab8618e2d13ae49"
+    },
+    {
+      "slot": "lobby_5174_low",
+      "sha256": "7c3f99531fe7be9e4cd587a6cc6f521a59d03faa1ae52b15a5795c27e8eaf13f",
+      "size": 5752,
+      "gz_sha256": "2d8ade60ea46bf630908742ad1ba26cb4ff8089130d4a7b6ebaed57153a094ac",
+      "gz_size": 5522,
+      "url": "dd03fd6b2e3f48fc.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "d14663fe07233291dee25338457d21ff31cc0f27d1e588e3672cd70993d46e41"
+      },
+      "label": "Ball 2 (low detail)",
+      "name": "dd03fd6b2e3f48fc",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "2df2d46020fc4d80f3ce1865806d7f8ad53e11a9fd25656415f6923527d27a49"
+    },
+    {
+      "slot": "lobby_5174_m0",
+      "sha256": "395307ac0044a1232c5b648a91f7e20caeb944cfb0b04d2fc722b4de33738e71",
+      "size": 65536,
+      "gz_sha256": "7e6a9a01a6079b33aa185dfad993e2cb6ea0c24c4ca18ed3f0d06f8c443bc0e7",
+      "gz_size": 64681,
+      "url": "199f7ef3b4a19583.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "90541faa4f7f7613e40cd8605f79d632f1292fd069f1745dec223efca27c0509"
+      },
+      "label": "Ball 2 (mip 0)",
+      "name": "199f7ef3b4a19583",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "61f24592bf4af241a7c1d1e4797f7990f9fa1da1c801f4b36c0eefe8af51abde"
+    },
+    {
+      "slot": "lobby_5174_m1",
+      "sha256": "c1ae198cf768a0f532c6b73b6c2aa370254fd0d56555bc3bb61890fe7ef23c65",
+      "size": 16384,
+      "gz_sha256": "01daed6e1f69be3ff75452819176df83c2d83651847f8fc630bc203357fa954c",
+      "gz_size": 16319,
+      "url": "199f7ef3b4a19582.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "10b8c65909c811437c452325f3ad0872f503c8745d94c19f6c49b27bc805ec28"
+      },
+      "label": "Ball 2 (mip 1)",
+      "name": "199f7ef3b4a19582",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "45da63c7e6cda73decc4323859a0e0d91c6639a3024234b4acc8a835d3deb68d"
+    },
+    {
+      "slot": "lobby_5187_low",
+      "sha256": "022907c65c8a4516eaff150582720ff468fdb8e59eb90980087f8e70f69f3890",
+      "size": 5752,
+      "gz_sha256": "817955a8fc7d0bb444c89f7636b59c22f13572a6c2b3e2cfe4fe8d75d343864c",
+      "gz_size": 4731,
+      "url": "ea8aa33fd5aeaeae.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "39e04d7a8cf40525c0b1308fdae17ae5cab7a4f462eceb60fc0ba7c8ea07c0ed"
+      },
+      "label": "Direction banners (low detail)",
+      "name": "ea8aa33fd5aeaeae",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "872ce422d99e452f8a4d8f26956576d970d3da73a2817174ab8c6c5afdcb9b80"
+    },
+    {
+      "slot": "lobby_5187_m0",
+      "sha256": "b415e79e1fe3438c6f95a498d4d71cbfef2fb09ba162a4154737cf13198e25e8",
+      "size": 4194304,
+      "gz_sha256": "c3516b021d6d5f6bde4a15698f5df6f79bbf8a4b10299092c5f3a267be024f50",
+      "gz_size": 278768,
+      "url": "c5ce4bab4e6e2bd4.mip.xor.gz",
+      "base": {
+        "size": 4194304,
+        "sha256": "f6321a4d7eb3b22ff8dcc4bd1a822af1a9e5a70f2be31e9340e2eb4cb790cc7d"
+      },
+      "label": "Direction banners (mip 0)",
+      "name": "c5ce4bab4e6e2bd4",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "cd8f8547e6ecc0c80be9b92268f0fae02699228c435921b361bc3283b8739cdd"
+    },
+    {
+      "slot": "lobby_5187_m1",
+      "sha256": "e796d171decef3539934f1e202edf5f1a3908b480871738ea80088f0e7f34e9f",
+      "size": 1048576,
+      "gz_sha256": "65d003ed3dd754f86c8d86600ba860f72bfc23b824091a6c67e84a51445040b4",
+      "gz_size": 153247,
+      "url": "c5ce4bab4e6e2bd7.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "6d9c8125a0483e4bb6db78a933073d47fd4f2e0b2cd5c60a930a42f1ecd6ff99"
+      },
+      "label": "Direction banners (mip 1)",
+      "name": "c5ce4bab4e6e2bd7",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "58d68e4dd4e9b5b82279f77c2228f824b940438610783fdb806e1837987c8fe3"
+    },
+    {
+      "slot": "lobby_5187_m2",
+      "sha256": "04c2a6d206ab9acbc9a607ab20193565a579ba969dfe252c0deb9712a448340e",
+      "size": 262144,
+      "gz_sha256": "ffea400696736eb15f1a23a4e2004a108168c8706eb0e730085ab1b8c573fcfd",
+      "gz_size": 66533,
+      "url": "c5ce4bab4e6e2bd6.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "8b321772112fb6d4cd6a275b22cce7d55da45b87c63291bb9775b2793ae1ba5f"
+      },
+      "label": "Direction banners (mip 2)",
+      "name": "c5ce4bab4e6e2bd6",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "9d48914c550811c29d6a61f051ea64b9f0623de8ab6e1bbb19801d7144a8b409"
+    },
+    {
+      "slot": "lobby_5187_m3",
+      "sha256": "1f4e88cb24844c5090f2cb847dbf6998b272ef9b57ad88e853818e74bdd4b912",
+      "size": 65536,
+      "gz_sha256": "3f666339c43e695204954d71115589173035ab0e9a8e94802fc030b60139ed30",
+      "gz_size": 27367,
+      "url": "9f5689c610c384c3.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "eb6ecdc09ee99d2d36ca5858fa13417a51080279b84e9cb397cee8b86db53d30"
+      },
+      "label": "Direction banners (mip 3)",
+      "name": "9f5689c610c384c3",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "13156a415a2edc578cd38d8531bec81956532c169125334670f24f36a79c9308"
+    },
+    {
+      "slot": "lobby_5187_m4",
+      "sha256": "9599567a20cf07e11d79d1d9cd3a4b250006c9d162c17b0bf57e0b5bcced53c6",
+      "size": 16384,
+      "gz_sha256": "3087702d6761643bedc37440ca7ba261d1dd47d5d2a6fc7809db278993061f2d",
+      "gz_size": 10147,
+      "url": "9f5689c610c384c2.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "344c008b80ac2c7768e0a175b8685889c0b4a24668487ff35061d57971b91ccb"
+      },
+      "label": "Direction banners (mip 4)",
+      "name": "9f5689c610c384c2",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "e9bf4e64e24d9ddb1adcc40f8c27989a269426c0e841462dd811d8d49f9a0812"
+    },
+    {
+      "slot": "lobby_5201_low",
+      "sha256": "30a89d84eec235725e9f671b1aefa458aa0d4aded5a78f3c1bdd20c03e502722",
+      "size": 5752,
+      "gz_sha256": "8087b229667837bb2fb8356279bd9c3bb3fbbe861025a7bca7566a5950ce4fad",
+      "gz_size": 3202,
+      "url": "f6dfb36bb70dd260.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "9c28d613692e99f2f7fc7f0dce82ad81ccc35895b4361d93222230e9044cabb0"
+      },
+      "label": "Customization room walls (low detail)",
+      "name": "f6dfb36bb70dd260",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "7488ccb1346af1172245f237dc2a55c77c7ec137673b6cf5a6d3813d32b78d65"
+    },
+    {
+      "slot": "lobby_5201_m0",
+      "sha256": "54343591ba456feffc40f89ad7fdfd8432d608ef5f2e03611b4b5f3fe16aa9b3",
+      "size": 1048576,
+      "gz_sha256": "f21b9a7a545b9539622c46a7e5dc33819fd6f0187ec32e591da5d73c5f812129",
+      "gz_size": 192811,
+      "url": "3d4b6265d744ec33.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "a1a0a9e2d781b2810cee886fde9e20f8b10c3fa818155ea686955f988d3804a6"
+      },
+      "label": "Customization room walls (mip 0)",
+      "name": "3d4b6265d744ec33",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "d639bbde14b178c415f1b49c5342671fe471e468ead9ab6183189e6c1ae080c1"
+    },
+    {
+      "slot": "lobby_5201_m1",
+      "sha256": "849ef8b1a3e0fdcd6fad6d0c014826de30bbfc5cb942721bb5de88accc722bfe",
+      "size": 262144,
+      "gz_sha256": "2812d072a02e7737560cc07dd5a81458d4c613263302ed60724558dc254656b1",
+      "gz_size": 74363,
+      "url": "3d4b6265d744ec32.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "f8d1bbce3a687d3902d23ced983cbd5f54fae2b201844e2d70d922716fa64226"
+      },
+      "label": "Customization room walls (mip 1)",
+      "name": "3d4b6265d744ec32",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "46ae76a0a5c8f9e4e9bc6940ed521e8e40829cfed5af6b039350a02ef51a382c"
+    },
+    {
+      "slot": "lobby_5201_m2",
+      "sha256": "9f6d9159094a7e4fdf98b2dd0efd01929327ffd43d258da89b6e1472dbf2c228",
+      "size": 65536,
+      "gz_sha256": "ff65ab18b6162cdfb90c3e0201000d600789512ac9510bf55152ec4e477d8931",
+      "gz_size": 19756,
+      "url": "65061b83c6da9b8d.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "66743e4e76d92b741f95d33f023979717fbbd8bb1beb5d00fafde033a32a3c86"
+      },
+      "label": "Customization room walls (mip 2)",
+      "name": "65061b83c6da9b8d",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "6766935365c322e36a04eac15a6a981a722e47fe59ab3a8b3a64be164f5a49a5"
+    },
+    {
+      "slot": "lobby_5201_m3",
+      "sha256": "572e57bfa5b1620b62ffd6a124a6017198bc740019ee6c7d771c3b77df3c6a4b",
+      "size": 16384,
+      "gz_sha256": "2dec86dcb8331322346c895c03553a95492208843b5baf4d6a74cb2f94844e9b",
+      "gz_size": 6829,
+      "url": "65061b83c6da9b8c.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "1a77d40bc21c53fbc3e28c586b75d1072021d34744eeeb9a20c6cbd52fa5e1a2"
+      },
+      "label": "Customization room walls (mip 3)",
+      "name": "65061b83c6da9b8c",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "fcc6981192ea432740d8f0fff2bfab2380c1052a4c3f857c2e8cb61ddd28b392"
+    },
+    {
+      "slot": "lobby_5202_low",
+      "sha256": "166f8933672f50525d3b38f702f9ddaa23c46dcd48e959edd66f49f3e1c5cd7e",
+      "size": 1800,
+      "gz_sha256": "adfa685dfc65200d38ae76a218718f94238705f475c834732797f5ddef7f0b55",
+      "gz_size": 1341,
+      "url": "f83135be7daa0f90.info.xor.gz",
+      "base": {
+        "size": 1800,
+        "sha256": "6683550c75e16ea9fe46ce626119aad2100f64eb31488a6c8491d552051f5ff5"
+      },
+      "label": "Mini arena walls and trim lights (low detail)",
+      "name": "f83135be7daa0f90",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "94740596021d970d8b1d57a77caf7096c530537887579e2de777f32a37b3b3ae"
+    },
+    {
+      "slot": "lobby_5202_m0",
+      "sha256": "e7394fd4bacbf9f0a891d92876446afa39ea28b7b7ebd22ddfaf4bcbcb01ed23",
+      "size": 16777216,
+      "gz_sha256": "2b1e9bcbb0d07d011bbdc71c6c159aca7b8fd2506069c22c29caccc25756930f",
+      "gz_size": 1761946,
+      "url": "f98ae5331b9d7eae.mip.xor.gz",
+      "base": {
+        "size": 16777216,
+        "sha256": "a5a34c04de90f906a113876f0f7f16f178d2676ecc02cfb06366bfbf3a62f77c"
+      },
+      "label": "Mini arena walls and trim lights (mip 0)",
+      "name": "f98ae5331b9d7eae",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "870df0336f17b8ca466b5955af6fad2049d65aa129ceb1e06772d66efcc33e15"
+    },
+    {
+      "slot": "lobby_5202_m1",
+      "sha256": "8276ec7a82a098fc066c9f94ef6536ffc98bbff91ddc26f1fcd47a79ebb1023b",
+      "size": 4194304,
+      "gz_sha256": "4d2f7ccee74aa113f1a76c3b1cbd0db0f264921d7414558baed2cdbebcef2974",
+      "gz_size": 662938,
+      "url": "f98ae5331b9d7ea9.mip.xor.gz",
+      "base": {
+        "size": 4194304,
+        "sha256": "ec6fcfce48c73da8b252173c8195c83fcc7f36702d3af45aee476d00d01d71ed"
+      },
+      "label": "Mini arena walls and trim lights (mip 1)",
+      "name": "f98ae5331b9d7ea9",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "186e0dea7479694eaa2d33b18e1f0079421bfa8af1575f480bc4bc47d16cde24"
+    },
+    {
+      "slot": "lobby_5202_m2",
+      "sha256": "440817fdf422c99e7ab12899dc4263845cf797d4ca7f30733d5414f302e89127",
+      "size": 1048576,
+      "gz_sha256": "69caf0f3c662a6c82e222603df2475097b561b010aaf3ac90640693d2963c366",
+      "gz_size": 202002,
+      "url": "f98ae5331b9d7ea8.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "313ee2e71bcb1a6fbdeaca0f1f3e378847536d5d28806925770983e5c7786cba"
+      },
+      "label": "Mini arena walls and trim lights (mip 2)",
+      "name": "f98ae5331b9d7ea8",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "20b839342ecc8e616abe00aa197c6c3529588719ea69da5db59d51c8fd668abb"
+    },
+    {
+      "slot": "lobby_5202_m3",
+      "sha256": "15a0f3aa46b39b41fcdde2796b995def6662f5481eb7ca7072b8984c620295e6",
+      "size": 262144,
+      "gz_sha256": "0a8d805afc3fa4446464322b53cd89eaf1d4a8320b7c835ce60ba3b5972804f5",
+      "gz_size": 63149,
+      "url": "f98ae5331b9d7eab.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "f435246f408eff59e0585276a05447318aa4d5b8ae461ca5dc1489f4f28dbada"
+      },
+      "label": "Mini arena walls and trim lights (mip 3)",
+      "name": "f98ae5331b9d7eab",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "8d11dda4fb0f40a2e1ee72745efd9a9ebe1d99fdfb5577fe3df7264bac79bb1c"
+    },
+    {
+      "slot": "lobby_5202_m4",
+      "sha256": "adada8a9d0032ef401f9d4197b103f516c43589bfb6f61c181e225115f264ec6",
+      "size": 65536,
+      "gz_sha256": "8e218c687c6285ee0abf1190a2b2cb4a616690d69ee8c21e76ce859b7ffcfebd",
+      "gz_size": 21524,
+      "url": "f98ae5331b9d7eaa.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "c2005dba77e8aabd2c66c8d2390f8586788f5b0bea2882109fb2b77390385b53"
+      },
+      "label": "Mini arena walls and trim lights (mip 4)",
+      "name": "f98ae5331b9d7eaa",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "c6a3eebf068326704440fb5de43d25b140ac5e0794d23123a7b52d698f77632e"
+    },
+    {
+      "slot": "lobby_5202_m5",
+      "sha256": "693d277a93dc4ff59568f4c8ce3a7c941b52c4884718ca6e8d0d89c59db2ec4a",
+      "size": 16384,
+      "gz_sha256": "2d6789d8f519f03c3c02eb79bc2df0fd280fd6846fddf1e45a7c2c53b238454b",
+      "gz_size": 6788,
+      "url": "99911bbd634506fd.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "7fa081302dfae737c13ec10d6df59b53103620a136218ff5cb6dc96c3c02f9bd"
+      },
+      "label": "Mini arena walls and trim lights (mip 5)",
+      "name": "99911bbd634506fd",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "ddc98ca209770b72be88002e12b7ddb4494ee4edb3459d389a37b8c4af086fdf"
+    },
+    {
+      "slot": "lobby_5202_m6",
+      "sha256": "94f538336012dc9bdca8b2dd10b0e15778eec3560c50e00c193188909fe78260",
+      "size": 4096,
+      "gz_sha256": "ced9254b9e96b78fbc86b4afe2c09a7971f6d9e1bf5312e54c83f8e2c47210ed",
+      "gz_size": 2183,
+      "url": "99911bbd634506fc.mip.xor.gz",
+      "base": {
+        "size": 4096,
+        "sha256": "115cd2f2cbc85e6f430d92f990bfb8883fee8e8e056715b8b26f562178b1fd99"
+      },
+      "label": "Mini arena walls and trim lights (mip 6)",
+      "name": "99911bbd634506fc",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "0cfc4c5c9fa268324baf8acd410288c08fb580f7c38c8eaa65811b33c88ec8c9"
+    },
+    {
+      "slot": "lobby_5205_low",
+      "sha256": "35f756a33a84dc11b54881c2a6ace7e30aa2d063b84ed9286005127be3231f40",
+      "size": 5752,
+      "gz_sha256": "cec142eb481cc09b59f359c00628dd196330a12089fdf3010c47d86f79335635",
+      "gz_size": 5341,
+      "url": "f9506177c748725f.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "03a66c8479364a56c2471a79093f071e0a7bb8871dee0e5ee0dc1cd1a4ae9b2a"
+      },
+      "label": "Mini arena panels (low detail)",
+      "name": "f9506177c748725f",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "bb9d45150f100706415f15ca604ae9c47c2f126fb2922b0ced0ed6e3299405e7"
+    },
+    {
+      "slot": "lobby_5205_m0",
+      "sha256": "ea6038ab30e4147a179f3c348ccac41814b626bf6b48c9f2d91c8bda3b5c4204",
+      "size": 1048576,
+      "gz_sha256": "d2452da417a618b2e57dbd95f4bf6a3314e4be43e2cd8a4a1286580ccb627ce6",
+      "gz_size": 508383,
+      "url": "4b46cd556f7199db.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "93f90c8f59813358312e806a12d74d9ac70a79ed14073e0bb3f9aa302a71e06b"
+      },
+      "label": "Mini arena panels (mip 0)",
+      "name": "4b46cd556f7199db",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "12c76c22de3192687c699af6e3d8434381f8b89ac0506f6aa95ce96d68bb37ca"
+    },
+    {
+      "slot": "lobby_5205_m1",
+      "sha256": "aa3d9ce05cbe076e9de3ad37eadeeb1b10911fe45d6377aff72184ef30984fd8",
+      "size": 262144,
+      "gz_sha256": "404948e088a98106e9accd6ef872c8a3bc8b4559084dbd14970d5edb1769625f",
+      "gz_size": 170680,
+      "url": "4b46cd556f7199da.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "9b48f73c1c8837bb60073788cba2385a784c07347f93773f0d83c965b82dc1a6"
+      },
+      "label": "Mini arena panels (mip 1)",
+      "name": "4b46cd556f7199da",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "a6b2e3f6e7a11fe976d83ea86427252f60d8359531f4ccd89ed5b8657920a28e"
+    },
+    {
+      "slot": "lobby_5205_m2",
+      "sha256": "1c8d59ff40b6c20b4fc4e5e1d97d2c128ee3ba298c0175ff303fce74bc663b68",
+      "size": 65536,
+      "gz_sha256": "95eb3c9ffc1a8d297c4e6547a1621b6aa1ab688361dc44a4174175dc3916bd1a",
+      "gz_size": 50902,
+      "url": "c11ac5567c59cb6d.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "23415b1dcc12d44c83568349b50e472de98edea1d834861b5b135c3158adb177"
+      },
+      "label": "Mini arena panels (mip 2)",
+      "name": "c11ac5567c59cb6d",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "283d23a7f7faefb41dcb79b2b0aaee484b34549121ba0be848128f2fd4ef89df"
+    },
+    {
+      "slot": "lobby_5205_m3",
+      "sha256": "a1f28b9d6d5f1f29eaf1f85feb10ebf42b08ccb7390ba782f00a76113524163e",
+      "size": 16384,
+      "gz_sha256": "f656784293a19810ed74c7366545686e606457992638ff566cbbc86ac73b4dbc",
+      "gz_size": 14713,
+      "url": "c11ac5567c59cb6c.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "e1c0c929ade1f64e452d4d2454268b8fae737f2f01db485cb85a185559c2aec2"
+      },
+      "label": "Mini arena panels (mip 3)",
+      "name": "c11ac5567c59cb6c",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "f6bb577d64f2a9237de12bd2978985814dc95bd51468c993bcf45ad70c4588e6"
+    },
+    {
+      "slot": "lobby_5220_low",
+      "sha256": "ccb77738b5ff8a4b80956b96512cb4f7320d8c1131673fdd87a7e60192726608",
+      "size": 5752,
+      "gz_sha256": "bab6b7898d2e01708010a1f090d016311beba5f2f103917f427b865273992c34",
+      "gz_size": 5167,
+      "url": "655d9555e6a52cb0.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "d03020da4fe8e93f13d44773e011e15637009df9363c7916f368b1902ce8b768"
+      },
+      "label": "Orange goal (low detail)",
+      "name": "655d9555e6a52cb0",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "b5ab11fa41755a1332add2578f3f78bce3a7f192ee430948173819e9b2d32675"
+    },
+    {
+      "slot": "lobby_5220_m0",
+      "sha256": "bb76dfda2c1c9c55e1ffef52d95cb2041e4f3bba8fd60953fb99b9b41cd84918",
+      "size": 1048576,
+      "gz_sha256": "7c1ad093a88f2431584b8df55efb79a5bca4be27af9979e89e19f86a2976af38",
+      "gz_size": 799068,
+      "url": "72712fc1678ba317.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "5f6dff34b9397ee9b5aa5e7ecdd9f96f31ba0149a4c31445902bf34e48b1a558"
+      },
+      "label": "Orange goal (mip 0)",
+      "name": "72712fc1678ba317",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "770443b919ec872db18aec399b7c2cec89f2a88132a21d2799fff034f466b822"
+    },
+    {
+      "slot": "lobby_5220_m1",
+      "sha256": "43b469112eb298874bfce2377d6872e8d7cb2c69f85605dab37bb2e845b8dd95",
+      "size": 262144,
+      "gz_sha256": "1652c49a0ca5bbe85a451f1277907f0e627a49b06879090631aabf2951016378",
+      "gz_size": 220870,
+      "url": "72712fc1678ba316.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "d758fb765acbfda3e13d98567e5ab2bc40c1e55a96345809877f1c3180aa0fd6"
+      },
+      "label": "Orange goal (mip 1)",
+      "name": "72712fc1678ba316",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "7c4aa7b5430d963728ddf85554e2fb9b935da01a899560e43b3cca321751cd4e"
+    },
+    {
+      "slot": "lobby_5220_m2",
+      "sha256": "eda61178cf2b7031b6e40ea26f9d7bfd3cb1a80503674b3b50bd8e2d2411edc8",
+      "size": 65536,
+      "gz_sha256": "71f6265a6b2f7d01b89be4b14feefdad0120217cde63a5a72a1ebe465a34f967",
+      "gz_size": 57143,
+      "url": "7ff0c8d56b96be49.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "10ed85eb5304d99659e5b1aa550eb30fe4e46eb94b3f8bc97fe2b4dba5274bb9"
+      },
+      "label": "Orange goal (mip 2)",
+      "name": "7ff0c8d56b96be49",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "489b631cd0172dc4e17b4f00bf1db305e4eed882a638de272896d59048efcef8"
+    },
+    {
+      "slot": "lobby_5220_m3",
+      "sha256": "5769a4c9070421232604ba21e8462960ba4266a48620f217f4bc5379d0d09edc",
+      "size": 16384,
+      "gz_sha256": "11d5279425f01eb831c13af163f09b95c7bac4d8b4f36d2de3fea19a4d2aab08",
+      "gz_size": 14730,
+      "url": "7ff0c8d56b96be48.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "e7f115ff9a99ce8526d801cde13ae419d488da97d00f55c0b6cc538fcd9aa094"
+      },
+      "label": "Orange goal (mip 3)",
+      "name": "7ff0c8d56b96be48",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "f3c129ac3d68435e181ea70abcd8169dbb86333b20160530c415bf9649be9042"
+    },
+    {
+      "slot": "lobby_5223_low",
+      "sha256": "a4ce9c27357b67a0dcce0e144ee690cf3ecf2cad425a9acf5787a9eb13375929",
+      "size": 5752,
+      "gz_sha256": "9e08bb9c0dfef16e7cbd1d8153497161f4ec033e98d0ed7cbf54e5be881873ca",
+      "gz_size": 1039,
+      "url": "77cd3cf4b52a3a19.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "40ece533320658306b00bbc98bbe10ce1a1fb1624f47480bec4415e70a08baa3"
+      },
+      "label": "Matchmaking dome (low detail)",
+      "name": "77cd3cf4b52a3a19",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "a49d817568c8c4e5e3097532d63f43184f8266dde9f7f2d9304cee4e404bfbb4"
+    },
+    {
+      "slot": "lobby_5223_m0",
+      "sha256": "043bbe5e8586bffd60966618892e5764d94c50f36ab5fc3c5406c02f9cd341cf",
+      "size": 1048576,
+      "gz_sha256": "b0ea4d92ba99589f0485667eba4e8ec65de171c36a377afb12b51aee1a56877b",
+      "gz_size": 331796,
+      "url": "6c1a35221edb1507.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "020cd1c78cc5eaf265b8cac007b8503f4b3dc79842bc3a95a01bfc1a5b6159ce"
+      },
+      "label": "Matchmaking dome (mip 0)",
+      "name": "6c1a35221edb1507",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "01bbb193af17a47f00899e273e17d9a7dfd891338601d1164b3bc1a47eb01d5f"
+    },
+    {
+      "slot": "lobby_5223_m1",
+      "sha256": "b361e3d609bfa4186631124f33162676de1adadec680e01994b84ec78d97f269",
+      "size": 262144,
+      "gz_sha256": "d391b8dfa2377e9c6d48778ba0234d8a13f638d2ab49584b7b0509002f8f798f",
+      "gz_size": 94903,
+      "url": "6c1a35221edb1506.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "45a73c2d7ad7fbd0b9412fc0acc14d53b06c687e808bc6ed210dcee35fbc5889"
+      },
+      "label": "Matchmaking dome (mip 1)",
+      "name": "6c1a35221edb1506",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "09cb7bcfeb7bd00aca2bf4753e673fbff988123040b110bffb8ded882e9dbcc0"
+    },
+    {
+      "slot": "lobby_5223_m2",
+      "sha256": "aaeb033726870fe609d296d5764a41b5c32fe55726bdeaa5cd88f8ad2ed7b135",
+      "size": 65536,
+      "gz_sha256": "3d1056f7c9f62fec4cfe02b148fe4c773d6dada2268452f912d72ca2c9657879",
+      "gz_size": 9178,
+      "url": "57df4e377939a009.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "ec9cf200a536651868631d6ac857380f596466d575f4ec78770e99fd4eb2ca09"
+      },
+      "label": "Matchmaking dome (mip 2)",
+      "name": "57df4e377939a009",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "9d50e77101dee529665954032a66f2e9b1bcb68bd6d185a9a062e64f9c5779d0"
+    },
+    {
+      "slot": "lobby_5223_m3",
+      "sha256": "5398eaedcb59840d6634fb64aee751825ab452beab0e88c1ca49612e6e4fe412",
+      "size": 16384,
+      "gz_sha256": "5842cbf3fc174e55e7fdb55b48db1aed6d670a47da96719d3e2b6b1ff4a626f1",
+      "gz_size": 2737,
+      "url": "57df4e377939a008.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "14f5740c40da8ed8fe713a93ce16b8583e262ed35e37634306cae290a448f843"
+      },
+      "label": "Matchmaking dome (mip 3)",
+      "name": "57df4e377939a008",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "2a6c66ed33092b3e1e9f1118a4b420f3a2dab1ebd33f00190423c3d573ba5486"
+    },
+    {
+      "slot": "lobby_5225_low",
+      "sha256": "99a5d290140092a2cf320347a61dd4a98ae26a03ecbd0cee582b9163833d6194",
+      "size": 5752,
+      "gz_sha256": "a30df55e463c08b5f59b2498edf59325fd7534de7443fba31460d14fdea50731",
+      "gz_size": 1259,
+      "url": "8a315b405dde5e05.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "00ab12f34622808d26b0fc5996148aa8f3eee3ceb5990cbcc814f8fe3637539e"
+      },
+      "label": "Mini arena dots (low detail)",
+      "name": "8a315b405dde5e05",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "e8743e863ac4ab5054ec88ad04ca436806e24fe4c1e3a6c24a9159959f9f9a69"
+    },
+    {
+      "slot": "lobby_5225_m0",
+      "sha256": "ae20549ae2ecad68a401a32810173b4f6b62c2217e8b3b5c68a8dab6831f5bbd",
+      "size": 65536,
+      "gz_sha256": "dfd873a2b6295721b49c442d01efe3b10bb51cdf907592e286bd1f0604e91a98",
+      "gz_size": 8873,
+      "url": "3c53c06dcb663f2b.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "936feeede286f4c15ddaa81192c2dd893cdc537dbb793c5e53f2dc1cbfee283a"
+      },
+      "label": "Mini arena dots (mip 0)",
+      "name": "3c53c06dcb663f2b",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "5b1d2424f631db7d1c4987aa735543cf5a0017d28361ef7ba4914f1cc437df9b"
+    },
+    {
+      "slot": "lobby_5225_m1",
+      "sha256": "7bfbc78da3c2bdc6316bb3f16c443313d52b6a31ac2063fec39fee3b53ec13a5",
+      "size": 16384,
+      "gz_sha256": "2a124ba23c6496063c4a7cf3699dbeae475bf26fb7d5fa88d283f306795a37ea",
+      "gz_size": 3327,
+      "url": "3c53c06dcb663f2a.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "1d8e443771d424fc146c780c9a7f8c7085c61406a76edd9660c64e1fd1f14da0"
+      },
+      "label": "Mini arena dots (mip 1)",
+      "name": "3c53c06dcb663f2a",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "ec53b06c5dfcce7517b99f3c5fc729af242c6576bb3905ddb487db40231bca99"
+    },
+    {
+      "slot": "lobby_5226_low",
+      "sha256": "1c694182871b8db0a8ffeabe6c01ce914962d9ede577c98952bf73e4715a90d9",
+      "size": 5752,
+      "gz_sha256": "89c24a82576b4cdc731e6b1d044119ba22aa4f9b000377f75f69531f9d5400fe",
+      "gz_size": 5347,
+      "url": "96ed66b7307665ac.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "bb10cc036b5725d5712104efdf41f958c545f7ff559f357b306dcc2d925b9c27"
+      },
+      "label": "Orange goal 2 (low detail)",
+      "name": "96ed66b7307665ac",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "2dcb092bfb1d3f8076c68bc01c8245385a294cfc6676c13bc13111ee7c07c2af"
+    },
+    {
+      "slot": "lobby_5226_m0",
+      "sha256": "0e3254dc0c7ca929d308cd708881c5646221fc3c6f3be0c7508fdb8760e2a64b",
+      "size": 262144,
+      "gz_sha256": "cd7084110a8f45176f675fd4f47aabbda7eed940dedf58e1d8a725540a0c3c1d",
+      "gz_size": 240699,
+      "url": "799873e9c7ef4b26.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "6da82dc3e42dfd8b6bf7baca3234a662abadf650d30be4f6bd7b88ef576a1311"
+      },
+      "label": "Orange goal 2 (mip 0)",
+      "name": "799873e9c7ef4b26",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "fc34ab8378ea8b5374b1734c1ad2bb992715203006ffa794001482dbcfc89695"
+    },
+    {
+      "slot": "lobby_5226_m1",
+      "sha256": "34595ca14ea1bbad107523f050ba1f2d6ad04aec4c3342ac6b9e4b1374572d98",
+      "size": 65536,
+      "gz_sha256": "e515a0b0e1ee9947f871c2084079bc0b227c7b1c17630aa8c4dec5ea5b7a6f9e",
+      "gz_size": 63366,
+      "url": "07a91780514c09bb.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "d914274097f948d7eaaf469f19dc3b3435bcde1b33a23d0048e1f5103f6ffbe5"
+      },
+      "label": "Orange goal 2 (mip 1)",
+      "name": "07a91780514c09bb",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "22ce8209d71f6706b7baca7019986494ab1877e4172fcb3b9c9f717c0f750539"
+    },
+    {
+      "slot": "lobby_5226_m2",
+      "sha256": "3ad1590cec0313ab269ae748a68cf1fe14ff548d5affa72a6a114e11e1c658c7",
+      "size": 16384,
+      "gz_sha256": "c959aa5b2941e102b138ea7e040bd8b7f4f153a4c402407031cefede0fe114a3",
+      "gz_size": 15806,
+      "url": "07a91780514c09ba.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "9ec1446fb0fc25864d48081acd114a380cca6d8bce6a2c7f55783334e85949de"
+      },
+      "label": "Orange goal 2 (mip 2)",
+      "name": "07a91780514c09ba",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "022f2582b0c917b125932e89a50a792fc0ce0ae1215a3feae468ed20d27a46ea"
+    },
+    {
+      "slot": "lobby_5227_low",
+      "sha256": "662dfdb0b8db0a5d6c35c4ad932776313a866f3e535ecca6cbe9d8d4a5be0959",
+      "size": 5752,
+      "gz_sha256": "b9928f51aa349772814602ab6ddb98c9d9e2167576e23dca8871bd7ba98650b4",
+      "gz_size": 5292,
+      "url": "b8eed3649d764896.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "816b0dd277d11d0ead27526e75e78335459726e047febd62b996005645801354"
+      },
+      "label": "Orange goal (far) (low detail)",
+      "name": "b8eed3649d764896",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "23cd077e44469899bf731d5ed30d0b72d3bea6af725d5a7465ab9fac9c9d3dd4"
+    },
+    {
+      "slot": "lobby_5227_m0",
+      "sha256": "9475e9939a06e674a0b2a0ee02b9775fef8df33398c0e0cbd08d15a5737d5e6c",
+      "size": 65536,
+      "gz_sha256": "77b7906d68b6b02ae11d439e406a3910036f080d921e716356fa2d50ba15be77",
+      "gz_size": 58408,
+      "url": "63991dc439411eeb.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "28f4ce6fca2cf4f617495ba76dec16356ae8144026a35e94ea78eafdf491c0aa"
+      },
+      "label": "Orange goal (far) (mip 0)",
+      "name": "63991dc439411eeb",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "799bbac5c0f64ae00e5f90b4f85092f68164e95b732f41a170e03cbffa91d9e9"
+    },
+    {
+      "slot": "lobby_5227_m1",
+      "sha256": "5c1ceb26376f92b57f24a5e4e85c1f5b3613e97f7ef0cb1ea2fe2ec77ba5f915",
+      "size": 16384,
+      "gz_sha256": "e67133e1ea68686dc800f7f92f35fd4b9e5f02412f03055a8a6290d9e486602f",
+      "gz_size": 15348,
+      "url": "63991dc439411eea.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "848f3c21c2631fc4ee038626ec63845012dc6e330fa2d8f35ad5a17f9a4fc65f"
+      },
+      "label": "Orange goal (far) (mip 1)",
+      "name": "63991dc439411eea",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "877a257267af6ac72d7171490d4dab6e34c4480199d7d092a26ed41734c814f9"
+    },
+    {
+      "slot": "lobby_5230_low",
+      "sha256": "879dc95736210f91103283319e0aad282ea608f8e942ff1a861f38873620dc05",
+      "size": 5752,
+      "gz_sha256": "07c375af2d68d5ab37fd109a15073812440c8c02c77115ddb77cacf56504ff2b",
+      "gz_size": 5246,
+      "url": "b99f5074d5d82670.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "3a2b775b849482f961158878252e2805845c107b9f21e433ad804b29f7959947"
+      },
+      "label": "Pillars (close) (low detail)",
+      "name": "b99f5074d5d82670",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "d6d1ad3c9bb66a150b53b131e85068f8c553e9a55e7e38b5b8436dba5cfbbcfe"
+    },
+    {
+      "slot": "lobby_5230_m0",
+      "sha256": "dafa90b166457181c1b6b442c3e302286f82e4aa8f61458f659423b1035c0893",
+      "size": 1048576,
+      "gz_sha256": "1d0c3e4953115f85783ef7f543088679cadc3fc4b820f57bfcb612eb2aef6c52",
+      "gz_size": 374738,
+      "url": "f4b96c0134ffc9db.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "59d7169388b323820d63abd5d71e9ad32a09c175ff2eaa4937513d1f02a1a968"
+      },
+      "label": "Pillars (close) (mip 0)",
+      "name": "f4b96c0134ffc9db",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "3a7c5468108ca05a55c260cc676ed1dd1700760985ccdb6a79734c3eda8f3935"
+    },
+    {
+      "slot": "lobby_5230_m1",
+      "sha256": "e12826eed826bdc4765f467f3f57a467884276eeab624b16d9d7e93ba4596a27",
+      "size": 262144,
+      "gz_sha256": "24c0cb28f9f3eff65094b26cafa3354e8528e34d4b1ab69b72d53d6b57b14187",
+      "gz_size": 149204,
+      "url": "f4b96c0134ffc9da.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "2ca79bea1c723ef669acdac404ac5e714fcaceba62f8f39febfbe7e4ab31a24f"
+      },
+      "label": "Pillars (close) (mip 1)",
+      "name": "f4b96c0134ffc9da",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "0f8cde34e13bbf3d5f42d11868834515a2d7f1c6b88a10d1603727cc39bbdde8"
+    },
+    {
+      "slot": "lobby_5230_m2",
+      "sha256": "9c5d8a7921aaea6e7a5176d0338ebe852500df7d2673b99805dc42c1ae187234",
+      "size": 65536,
+      "gz_sha256": "ec83ac7d992c5852105420fd4865c3fc734b17b263aa867a5e495014b6a8a56b",
+      "gz_size": 50072,
+      "url": "c1a53af72802453d.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "d945e0a7ed5f4d167bac89940fd21f78b1707dc0eb4530f83b554d351f17b30f"
+      },
+      "label": "Pillars (close) (mip 2)",
+      "name": "c1a53af72802453d",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "d3f04b9539361a5083153283431e40b171833b4b16e6ec7b0bc5d5b9326a17d8"
+    },
+    {
+      "slot": "lobby_5230_m3",
+      "sha256": "e4a894c14a1267d2af93260689caa6be5990698a3ab443427f95d96f6d4c8fa5",
+      "size": 16384,
+      "gz_sha256": "7bcf93b1c8654b9fbd275dc7f50307038ba0e858238b7e5c2c8f26807f1df6d2",
+      "gz_size": 13582,
+      "url": "c1a53af72802453c.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "5517e613efa399408ce8ef011c93bd9f406ce8467dbda1efb253a673605536dc"
+      },
+      "label": "Pillars (close) (mip 3)",
+      "name": "c1a53af72802453c",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "36e0138549cdd0ba07d4073b5f67dbbd15ed34860fc78809acbc2e92d03767d2"
+    },
+    {
+      "slot": "lobby_5239_low",
+      "sha256": "a432e57dd1374dec64ec371eacb8a1f09486c2cf221a94dff9102622af28526d",
+      "size": 5752,
+      "gz_sha256": "efcebbfb00b9b76fb63494b74ceb26c55da04fed0ecd7840fdf58796c7e7d356",
+      "gz_size": 5245,
+      "url": "f6ba2c2845ddba22.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "d17a803ac549157ea8f632f52f60f89a3e4fa73bd10969b4f480956e6e033aea"
+      },
+      "label": "Orange goal 3 (low detail)",
+      "name": "f6ba2c2845ddba22",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "d3162cf88a9f0c5072b16392f37cb462be4694cc8e4d95bf42e3da56ed2ba01c"
+    },
+    {
+      "slot": "lobby_5239_m0",
+      "sha256": "8e806ae00c562d26e74003f5e57c784013195cac73da5f6f774d1eedb4aede9b",
+      "size": 262144,
+      "gz_sha256": "601b35bb331ecf6d2ef52c5563c6eca08356321e3f4272986fc08f97d9d7f3dc",
+      "gz_size": 222516,
+      "url": "736e9659d2275f30.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "a740d394bc3f8bfc9b8e5b44af5eb44afc0554a2d9e25c21b51db4f338bf9ca1"
+      },
+      "label": "Orange goal 3 (mip 0)",
+      "name": "736e9659d2275f30",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "a95632d964379574f2538f5f12be11bb9f39753f5090929182bb4c59a258478a"
+    },
+    {
+      "slot": "lobby_5239_m1",
+      "sha256": "2a8719b8440e3c911fe3abe81d21b1809bb00d11fe989fdd7eb97c33fd84c269",
+      "size": 65536,
+      "gz_sha256": "c2b120e8fd6ac90be9473e298dd7980c22981ff02269d3c3882edb56cfedd3bf",
+      "gz_size": 59801,
+      "url": "00736e9659d22757.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "e07dc84e9294b3176bff4b5fc28b3d12d0740f0e6edb943da938e5974dadd886"
+      },
+      "label": "Orange goal 3 (mip 1)",
+      "name": "00736e9659d22757",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "2061c583804bc2e3400eff51ed4bd0ca0f60b3c80177f623e7f1555c449e03a7"
+    },
+    {
+      "slot": "lobby_5239_m2",
+      "sha256": "91125b2ec93c9cebade0794081c53945de4c01f60bcb403af5fee93fd3fb9a8b",
+      "size": 16384,
+      "gz_sha256": "33812bbc388bdedaac2235dd2585ab2b6fd1b7a244daabbe5e0d1ff263c483fe",
+      "gz_size": 15326,
+      "url": "00736e9659d22756.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "3de8b2f9d7d96bc582a2b2bffe46f05965706cd664264eb3c22ba7c48d7af663"
+      },
+      "label": "Orange goal 3 (mip 2)",
+      "name": "00736e9659d22756",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "d451d56359c5f4ef70a8a50af231fd13f110597eec0bcadbde31654da86f15fc"
+    },
+    {
+      "slot": "lobby_5242_low",
+      "sha256": "fc07cd41c776b92283d6757e4e890966ea05cd1f00929ca86e2a16cc29c1c7b0",
+      "size": 5752,
+      "gz_sha256": "e309d07559c2f04170954c2d8a7514b3d02d9f71cbe6e9d64d6287615fbb4183",
+      "gz_size": 5223,
+      "url": "f6ba2c2b45ddba22.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "5c51a5cc2ef787c55207b915be4f20da1dc8afaad3390d1d3c3e97d0d9b0384b"
+      },
+      "label": "Orange goal 3 (far) (low detail)",
+      "name": "f6ba2c2b45ddba22",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "3a59c5b60d527889972da6de78a39414d465374f9d28ea1c1df5b0d6ee6fc8cc"
+    },
+    {
+      "slot": "lobby_5242_m0",
+      "sha256": "21c09f2f03426a512271674d649464277392616016c95d17d1e2f7c53137ecd9",
+      "size": 65536,
+      "gz_sha256": "88e3c15c9cbb8b3bb9f18a1c0e12f269049e14bdd892275c3c1c69a7093df324",
+      "gz_size": 58033,
+      "url": "3f122d73a17d5da5.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "29b8aadc4278732667b80d88500080136947434a1bf4926cbfb9101189cac974"
+      },
+      "label": "Orange goal 3 (far) (mip 0)",
+      "name": "3f122d73a17d5da5",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "daa775eda9d07cb8f316999fca2b6c1059c9c6f0b54ff8906768f1a9f615275e"
+    },
+    {
+      "slot": "lobby_5242_m1",
+      "sha256": "f79826d0c8d01392af4f530fe3ca399ed4f50fc0404d79e2bdcc095fe496282b",
+      "size": 16384,
+      "gz_sha256": "e759c5d611008d5022f9835d81851f4acb115a2a316f823b7fcb777c46e9d74d",
+      "gz_size": 15481,
+      "url": "3f122d73a17d5da4.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "2a94e14f4ecb173449a4b035287dcb205a2ecdd2dcc9418ca9d7be37388e5e3e"
+      },
+      "label": "Orange goal 3 (far) (mip 1)",
+      "name": "3f122d73a17d5da4",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "3ae81217058841e6c3aca251fb9b37374f7d7b1bac87152f3556e67f0e35a037"
+    },
+    {
+      "slot": "lobby_5307_low",
+      "sha256": "6f0083214d4515a27ecec5bf824c5ad240f7230cd672da406d0b02604598dd9a",
+      "size": 5752,
+      "gz_sha256": "4c2fe35b2f1c0a342bee1abbdf68677ceddb3b00d0179aa6da8e68a78d19a1cd",
+      "gz_size": 5424,
+      "url": "34c31a2eef104260.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "595aa8bb41ec2e0815db832b58113c5593f30c3fef3fb31fcf1209ba6a5ff781"
+      },
+      "label": "Pillars (far) (low detail)",
+      "name": "34c31a2eef104260",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "06ed91ea574143f326cdc439fd6ee692741f0ee1bcd18db18ebe3dc38beb28e7"
+    },
+    {
+      "slot": "lobby_5307_m0",
+      "sha256": "df2f75edb9713b1f53b13aa26774a72b72d30e7d02e92481acbc3b8ba46573cc",
+      "size": 262144,
+      "gz_sha256": "a3996a89a5af04700b909ab105544a2b5ccce6c70615d0a36a846def2691f2bb",
+      "gz_size": 162760,
+      "url": "cfb8c7834d6838e6.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "7f9eacef8fec6e6b194289fd7179e8a5669e62f3c0e8f78844748967117ba88c"
+      },
+      "label": "Pillars (far) (mip 0)",
+      "name": "cfb8c7834d6838e6",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "f98ebfaf3af2ca9dadc7cf9be14b2fd77d45a5c7ce5db5267c1a8289f92a012c"
+    },
+    {
+      "slot": "lobby_5307_m1",
+      "sha256": "b7ca57e9537c0aa4b32cc626f1f34cf2ffe0fb656a34833a24eac5d97016d555",
+      "size": 65536,
+      "gz_sha256": "c470a966e5c17c2cb274e8dc4f9207ba3aee3d99eb8ee925e04e36e841726dfb",
+      "gz_size": 51810,
+      "url": "67a25a6a86f1987f.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "b44c2f4ea67f88ed1b81b4233fa8df34b3c26bf2661e61858b810e0ed20f5b5b"
+      },
+      "label": "Pillars (far) (mip 1)",
+      "name": "67a25a6a86f1987f",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "3ddc4562fb44f1ce796f681a452f6c2f163aef51ed55800ebd078f2c46c30221"
+    },
+    {
+      "slot": "lobby_5307_m2",
+      "sha256": "46ba30700aeaac551cda5a88cd4f1e7178e39d834564148676eed63b9d97c288",
+      "size": 16384,
+      "gz_sha256": "496d3ad24c6b33c1b202916abc2b25144a29ff3f65b79b861d3737cf3aefea55",
+      "gz_size": 15119,
+      "url": "67a25a6a86f1987e.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "aec7c2241e50ef81998a7f776d5cf08b0f62cc6de1d069e8287ecbf714f1f93f"
+      },
+      "label": "Pillars (far) (mip 2)",
+      "name": "67a25a6a86f1987e",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "6ba358eb05208ff71306d795b25e4b4d8e15739c869cdf696a32eaacdd591114"
+    },
+    {
+      "slot": "lobby_5309_low",
+      "sha256": "1cceffa31037881fec4c5358bed887c02ae5ac309d081e3d1416a4eb2155b172",
+      "size": 5752,
+      "gz_sha256": "0590b168dd289a57b7b1f0ca0152aeea78f832ced48bf04053e03e17e00951f9",
+      "gz_size": 3988,
+      "url": "409d63c8761bd627.info.xor.gz",
+      "base": {
+        "size": 5752,
+        "sha256": "f0407db8f8aa0e3d158b906a5b87823f25ca26b0f61572bbb39279de53383ffb"
+      },
+      "label": "Triangle wall grid (low detail)",
+      "name": "409d63c8761bd627",
+      "type": "e2efe7289d5985b8",
+      "patch": "xor",
+      "result_sha256": "2c3a9ab79f14f92d3fc92151cb47de083d7d5e2eeba208531492063109d55bbe"
+    },
+    {
+      "slot": "lobby_5309_m0",
+      "sha256": "28fc0919a3f228c754a501f0c741d5f715beb6112517aa16befc4a76c8c2b102",
+      "size": 1048576,
+      "gz_sha256": "a9665816d89942bb82679e2fa15ee016878030c10d3d2763b3bb224877872ccb",
+      "gz_size": 95996,
+      "url": "30415fd7296df1a5.mip.xor.gz",
+      "base": {
+        "size": 1048576,
+        "sha256": "613bb84ee5e5326a7c069c6c502645a0d6afbe616f27f0dd6fb2f60992935de3"
+      },
+      "label": "Triangle wall grid (mip 0)",
+      "name": "30415fd7296df1a5",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "27cd650df131d1b60557b5901beb127f6e91c820d28571f7422627af7dbb829e"
+    },
+    {
+      "slot": "lobby_5309_m1",
+      "sha256": "0630d806c588d035570f99bfa7cb9faf3d7125551280e75132c5938b8d6e22ed",
+      "size": 262144,
+      "gz_sha256": "2678f97540a7cdbcd21a433624dc3c7e9ea603c327453fbc4031ec7fd925ea9a",
+      "gz_size": 42212,
+      "url": "30415fd7296df1a4.mip.xor.gz",
+      "base": {
+        "size": 262144,
+        "sha256": "62103639c378f0e4299705691e96545dd0e22c2203670212a0fee68048b29613"
+      },
+      "label": "Triangle wall grid (mip 1)",
+      "name": "30415fd7296df1a4",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "5e9d1832c5328568c16242abec15459e990da2c00bee5ada09be6ef9135d6bae"
+    },
+    {
+      "slot": "lobby_5309_m2",
+      "sha256": "8ff6b123aa4ec785bf6decb8444c76138ab170ea2f32e298abc7899c8b03a6c5",
+      "size": 65536,
+      "gz_sha256": "56c3b2d4e03115cb3dc977e0e28f6964c3d308b9d9959ba3cca98e7afae210e7",
+      "gz_size": 15405,
+      "url": "a2a144f0b6c17907.mip.xor.gz",
+      "base": {
+        "size": 65536,
+        "sha256": "0847241c8c9ca83e118529510883dd98c69a3ccec9fc989254f158eb07ab6db1"
+      },
+      "label": "Triangle wall grid (mip 2)",
+      "name": "a2a144f0b6c17907",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "766bee4addbcfe69144a230fd854c57a4cd0e2973b367aeb2104c9e41cf550a1"
+    },
+    {
+      "slot": "lobby_5309_m3",
+      "sha256": "133f9506ceee8131cb275ea09becb419ba6e44fe06f7b499001125b7c3960b6c",
+      "size": 16384,
+      "gz_sha256": "78354aa25978b42e85070bac49d29b67776843a68367c46ac68aeabe54aa773d",
+      "gz_size": 7433,
+      "url": "a2a144f0b6c17906.mip.xor.gz",
+      "base": {
+        "size": 16384,
+        "sha256": "35b50326676e1e59699b9cccfb2b1f9c5bdc5bb7cb431ec763ecbeff429abe8e"
+      },
+      "label": "Triangle wall grid (mip 3)",
+      "name": "a2a144f0b6c17906",
+      "type": "b3a48859dea50b62",
+      "patch": "xor",
+      "result_sha256": "09e29f73d56ac3b78b3dbdaa2c484baab1ea978c8322bb2b420a7f82f7191e10"
+    }
+  ],
+  "manifest": "48037dc70b0ecab2",
+  "set": "xmas-full-2"
+}
