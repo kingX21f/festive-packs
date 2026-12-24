@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -106,6 +107,23 @@ func taskExists() bool {
 	cmd := exec.Command("schtasks", "/Query", "/TN", taskName)
 	hideWindow(cmd)
 	return cmd.Run() == nil
+}
+
+// pickPicture shows Windows' file picker for a picture.
+func pickPicture() (string, error) {
+	ps := `Add-Type -AssemblyName System.Windows.Forms;` +
+		`$f = New-Object System.Windows.Forms.OpenFileDialog;` +
+		`$f.Title = 'Choose a picture for the body pillow';` +
+		`$f.Filter = 'Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif';` +
+		`$o = New-Object System.Windows.Forms.Form -Property @{TopMost = $true};` +
+		`if ($f.ShowDialog($o) -eq 'OK') { [Console]::OutputEncoding = [Text.Encoding]::UTF8; $f.FileName }`
+	cmd := exec.Command("powershell", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", ps)
+	hideWindow(cmd)
+	out, err := cmd.Output()
+	if err != nil {
+		return "", errors.New("the file picker couldn't open")
+	}
+	return strings.TrimSpace(string(out)), nil
 }
 
 // pickFolder shows Windows' folder picker.
@@ -251,4 +269,56 @@ func removeStateDirLater() {
 	hideWindow(cmd)
 	cmd.SysProcAttr.CmdLine = `cmd.exe /C "` + bat + `"`
 	_ = cmd.Start()
+}
+
+var procQueryFullImageName = kernel32.NewProc("QueryFullProcessImageNameW")
+
+// runningEchoExes: the full path of every echovr.exe running now.
+func runningEchoExes() []string {
+	snap, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return nil
+	}
+	defer syscall.CloseHandle(snap)
+	var pe syscall.ProcessEntry32
+	pe.Size = uint32(unsafe.Sizeof(pe))
+	var out []string
+	for err = syscall.Process32First(snap, &pe); err == nil; err = syscall.Process32Next(snap, &pe) {
+		if !strings.EqualFold(syscall.UTF16ToString(pe.ExeFile[:]), "echovr.exe") {
+			continue
+		}
+		h, err := syscall.OpenProcess(0x1000, false, pe.ProcessID) // PROCESS_QUERY_LIMITED_INFORMATION
+		if err != nil {
+			continue
+		}
+		buf := make([]uint16, 1024)
+		n := uint32(len(buf))
+		r, _, _ := procQueryFullImageName.Call(uintptr(h), 0, uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&n)))
+		syscall.CloseHandle(h)
+		if r != 0 && n > 0 {
+			out = append(out, syscall.UTF16ToString(buf[:n]))
+		}
+	}
+	return out
+}
+
+// libraryRoots: Echo VR in every library folder the Meta (Oculus) app knows about.
+func libraryRoots() []string {
+	cmd := exec.Command("reg", "query", `HKCU\Software\Oculus VR, LLC\Oculus\Libraries`, "/s")
+	hideWindow(cmd)
+	out, err := cmd.Output()
+	if err != nil {
+		return nil
+	}
+	re := regexp.MustCompile(`(?m)^\s+(?:OriginalPath|Path)\s+REG_\w+\s+([A-Za-z]:\\[^\r\n]*?)\s*$`)
+	var roots []string
+	for _, m := range re.FindAllStringSubmatch(string(out), -1) {
+		lib := strings.TrimSpace(m[1])
+		for _, r := range []string{filepath.Join(lib, "Software", "ready-at-dawn-echo-arena"), filepath.Join(lib, "ready-at-dawn-echo-arena")} {
+			if !containsFold(roots, r) {
+				roots = append(roots, r)
+			}
+		}
+	}
+	return roots
 }

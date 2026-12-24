@@ -228,11 +228,11 @@ func runWindow(u *UI) {
 	pSysParamsInfo.Call(0x0030, 0, uintptr(unsafe.Pointer(&work)), 0)
 	x := int(work[0]) + (int(work[2]-work[0])-u.W)/2
 	y := int(work[1]) + (int(work[3]-work[1])-u.H)/2
-	title, _ := syscall.UTF16PtrFromString("Echo VR Christmas Lobby")
+	title, _ := syscall.UTF16PtrFromString(appTitle())
 	hwnd, _, _ := pCreateWindowEx.Call(wsExAppWindow, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(title)),
 		wsPopup|wsMinimizeBox|wsSysMenu, uintptr(x), uintptr(y), uintptr(u.W), uintptr(u.H), 0, 0, hInst, 0)
 	if hwnd == 0 {
-		showMessage("Echo VR Christmas Lobby", "The window couldn't be created.")
+		showMessage(appTitle(), "The window couldn't be created.")
 		return
 	}
 	w.hwnd = hwnd

@@ -28,40 +28,70 @@ type jobState struct {
 }
 
 type questInfo struct {
-	Tools   bool   `json:"tools"`   // adb available
-	State   string `json:"state"`   // none | unauthorized | connected | offline
-	Model   string `json:"model"`   // e.g. Quest 3
-	Game    bool   `json:"game"`    // Echo VR is installed on the headset
-	Data    bool   `json:"data"`    // Echo VR's data is on the headset (it was started once)
-	Xmas    string `json:"xmas"`    // Christmas screens: "", on, off, gone (Echo VR's data changed since)
-	XmasVer string `json:"xmasVer"` // version on the headset
-	Started string `json:"started"` // last start with our data: "", ok, or what EchoVRCE reported
-	serial  string
-	checked time.Time
+	Tools     bool   `json:"tools"`     // adb available
+	State     string `json:"state"`     // none | unauthorized | connected | offline
+	Model     string `json:"model"`     // e.g. Quest 3
+	Game      bool   `json:"game"`      // Echo VR is installed on the headset
+	Data      bool   `json:"data"`      // Echo VR's data is on the headset (it was started once)
+	Xmas      string `json:"xmas"`      // Christmas screens: "", on, off, gone (Echo VR's data changed since)
+	XmasVer   string `json:"xmasVer"`   // version on the headset
+	Started   string `json:"started"`   // last start with our data: "", ok, or what EchoVRCE reported
+	Pillow    string `json:"pillow"`    // body pillow: "" or on
+	PillowSHA string `json:"pillowSHA"` // picture of the pillow on the headset
+	serial    string
+	checked   time.Time
 }
 
 type app struct {
-	mu        sync.Mutex
-	source    string
-	game      string
-	job       *jobState
-	jobSeq    int
-	jobDone   time.Time
-	latest    *Latest
-	latestErr string
-	fetched   bool
-	fetching  bool
-	quest     questInfo
-	adb       string
-	echoRun   bool
-	autoOn    bool
-	removed   bool
-	installs  []installView
-	questAt   time.Time // forces a fresh Quest status check
-	lastCheck string
-	refreshed bool
-	rootsAt   time.Time
-	roots     []string
+	mu          sync.Mutex
+	source      string
+	game        string
+	job         *jobState
+	jobSeq      int
+	jobDone     time.Time
+	latest      *Latest
+	latestErr   string
+	fetched     bool
+	fetching    bool
+	quest       questInfo
+	adb         string
+	echoRun     bool
+	autoOn      bool
+	removed     bool
+	installs    []installView
+	questAt     time.Time // forces a fresh Quest status check
+	lastCheck   string
+	refreshed   bool
+	rootsAt     time.Time
+	roots       []string
+	polled      bool         // the headset was checked at least once
+	pillowCur   *PillowState // this PC's pillow (from the state file)
+	pillowNew   *PillowState // a picture picked in the window, not on a headset yet
+	pc          pcPillowView // the pillow on this PC's copies of Echo VR
+	pcRoots     []string
+	pcRootsAt   time.Time
+	pcSearching bool
+}
+
+// pcPillowView is what the Body Pillow window shows about this PC's copies of Echo VR.
+type pcPillowView struct {
+	Checked     bool     `json:"checked"`
+	Roots       []string `json:"roots"`       // copies the pillow can go on
+	On          []string `json:"on"`          // copies it is on
+	Changed     []string `json:"changed"`     // it was on, then something else changed the game's file list
+	SHA         string   `json:"sha"`         // picture of the pillow that is on (first copy)
+	Running     bool     `json:"running"`     // Echo VR is running
+	RunningFrom string   `json:"runningFrom"` // the copy that is running
+	Played      string   `json:"played"`      // the copy seen running most recently
+	Searching   bool     `json:"searching"`   // the drive search is going
+}
+
+// pillowView is what the Body Pillow window shows about the picture.
+type pillowView struct {
+	Picture string `json:"picture"` // prepared texture to preview ("" = none)
+	SHA     string `json:"sha"`
+	From    string `json:"from"`
+	New     bool   `json:"new"` // picked, not put on the headset yet
 }
 
 // ---------------------------------------------------------------- status
@@ -101,6 +131,8 @@ type statusView struct {
 	Ready       bool          `json:"ready"`
 	Busy        bool          `json:"busy"`
 	JobAgo      float64       `json:"jobAgo"`
+	Pillow      pillowView    `json:"pillowView"`
+	PC          pcPillowView  `json:"pc"`
 }
 
 func (v statusView) anyOnPC() bool {
@@ -193,6 +225,17 @@ func (a *app) snapshot() statusView {
 	v := statusView{App: appVersion, LatestErr: a.latestErr, Fetching: a.fetching, EchoRunning: a.echoRun,
 		AutoUpdate: a.autoOn, Quest: a.quest, Windows: isWindows, LastCheck: a.lastCheck, Installs: a.installs,
 		Ready: a.refreshed && (a.fetched || a.latestErr != ""), JobAgo: 1e9, Source: a.source}
+	if pillowApp() {
+		v.App, v.Ready = pillowAppVersion, a.polled
+		v.PC = a.pc
+	}
+	switch p := a.pillowNew; {
+	case p != nil:
+		v.Pillow = pillowView{p.Picture, p.SHA, p.From, true}
+	case a.pillowCur != nil:
+		p = a.pillowCur
+		v.Pillow = pillowView{p.Picture, p.SHA, p.From, false}
+	}
 	if l := a.latest; l != nil {
 		v.Name, v.Version, v.Published, v.Repo = l.Name, l.Version, l.Published, l.Repo
 		if l.PC != nil {
@@ -239,9 +282,9 @@ func (a *app) fetchLatest() {
 func (a *app) watch() {
 	tick := 0
 	for {
-		running := echoRunning()
+		running := !pillowApp() && echoRunning()
 		var auto bool
-		if tick%5 == 0 {
+		if tick%5 == 0 && !pillowApp() {
 			auto = taskExists()
 		}
 		a.mu.Lock()
@@ -254,15 +297,68 @@ func (a *app) watch() {
 		if tick%2 == 0 {
 			a.pollQuest(adb)
 		}
-		if a.jobRunning() == false {
+		if pillowApp() && !a.jobRunning() {
+			a.pollPC(false)
+		}
+		if !a.jobRunning() && !pillowApp() {
 			a.refresh(false)
 		}
-		if tick%300 == 299 { // every ~10 minutes
+		if tick%300 == 299 && !pillowApp() { // every ~10 minutes
 			go a.fetchLatest()
 		}
 		tick++
 		time.Sleep(2 * time.Second)
 	}
+}
+
+// pollPC checks the pillow on this PC's copies of Echo VR (the folder search only now and then, or
+// right away when a copy of Echo VR it didn't know about is running).
+func (a *app) pollPC(force bool) {
+	running := noteRunningEcho()
+	a.mu.Lock()
+	game, roots, at := a.game, a.pcRoots, a.pcRootsAt
+	searching := a.pcSearching
+	a.mu.Unlock()
+	for _, r := range running {
+		if !containsFold(roots, r) {
+			force = true
+		}
+	}
+	if force || roots == nil || time.Since(at) > 20*time.Second {
+		roots, at = pcPillowRoots(game), time.Now()
+	}
+	g := loadPCGames()
+	v := pcPillowView{Checked: true, Roots: roots, Running: len(running) > 0 || echoRunning(), Played: g.lastPlayed(), Searching: searching}
+	if len(running) > 0 {
+		v.RunningFrom = running[0]
+	}
+	for _, r := range roots {
+		switch pcPillowStatus(r) {
+		case "on":
+			v.On = append(v.On, r)
+			if ps := loadPCPillow(r); v.SHA == "" && ps != nil && ps.Pillow != nil {
+				v.SHA = ps.Pillow.SHA
+			}
+		case "changed":
+			v.Changed = append(v.Changed, r)
+		}
+	}
+	a.mu.Lock()
+	a.pc, a.pcRoots, a.pcRootsAt = v, roots, at
+	a.mu.Unlock()
+}
+
+// searchPC runs the drive search (in the background at start, or for "Search again").
+func (a *app) searchPC(budget time.Duration) []string {
+	a.mu.Lock()
+	a.pcSearching = true
+	a.mu.Unlock()
+	found := searchDrives(budget)
+	a.mu.Lock()
+	a.pcSearching = false
+	a.mu.Unlock()
+	a.pollPC(true)
+	return found
 }
 
 func (a *app) pollQuest(adb string) {
@@ -285,8 +381,8 @@ func (a *app) pollQuest(adb string) {
 			a.mu.Unlock()
 			same := prev.serial == q.serial && prev.Model != ""
 			if same && time.Since(prev.checked) < 20*time.Second && prev.checked.After(force) {
-				q.Model, q.Game, q.Data, q.Xmas, q.XmasVer, q.Started, q.checked =
-					prev.Model, prev.Game, prev.Data, prev.Xmas, prev.XmasVer, prev.Started, prev.checked
+				q.Model, q.Game, q.Data, q.Xmas, q.XmasVer, q.Started, q.Pillow, q.PillowSHA, q.checked =
+					prev.Model, prev.Game, prev.Data, prev.Xmas, prev.XmasVer, prev.Started, prev.Pillow, prev.PillowSHA, prev.checked
 			} else {
 				if same {
 					q.Model = prev.Model
@@ -299,15 +395,27 @@ func (a *app) pollQuest(adb string) {
 				if q.Game {
 					_, _, err := questDataDir(adb, "48037dc70b0ecab2")
 					q.Data = err == nil
-					x := questStatus(adb, q.serial, loadState())
+					st := loadState()
+					x := questStatus(adb, q.serial, st)
 					q.Xmas, q.XmasVer, q.Started = x.State, x.Version, x.Started
+					if qs := st.QuestData[q.serial]; qs != nil && x.State == "on" {
+						if !xmasOn(qs) {
+							q.Xmas, q.XmasVer = "", "" // only the body pillow is on it
+						}
+						if qs.Pillow != "" {
+							q.Pillow = "on"
+							if st.Pillow != nil {
+								q.PillowSHA = st.Pillow.SHA
+							}
+						}
+					}
 				}
 				q.checked = time.Now()
 			}
 		}
 	}
 	a.mu.Lock()
-	a.quest = q
+	a.quest, a.polled = q, true
 	a.mu.Unlock()
 }
 
@@ -521,8 +629,11 @@ func (a *app) action(name string) (any, error) {
 			}
 			r := normalizeRoot(p)
 			if !validRoot(r) {
-				// they may have picked the outer Meta folder; look for the launcher-managed copy inside
+				// they may have picked the outer Meta folder, or the launcher's folder (pc-latest) around the game
 				nested, _ := filepath.Glob(filepath.Join(r, "bin", "win10", "*", "ready-at-dawn-echo-arena"))
+				nested = append(nested, filepath.Join(r, "ready-at-dawn-echo-arena"))
+				side, _ := filepath.Glob(filepath.Join(r, "*", "ready-at-dawn-echo-arena"))
+				nested = append(nested, side...)
 				for _, n := range nested {
 					if validRoot(n) {
 						r = n
@@ -555,6 +666,155 @@ func (a *app) action(name string) (any, error) {
 			j.Result = "USB tools are ready."
 			return nil
 		})
+	case "pillow-pick":
+		return nil, a.startJob("pillow-pick", func(j *jobState) error {
+			p, err := pickPicture()
+			if err != nil || p == "" {
+				return err
+			}
+			say("Fitting the picture onto the pillow...")
+			ps, err := preparePillowFile(p)
+			if err != nil {
+				return err
+			}
+			a.mu.Lock()
+			a.pillowNew = ps
+			a.mu.Unlock()
+			j.Result = "Now put it on your Quest or this PC."
+			return nil
+		})
+	case "pillow-install", "pillow-remove":
+		return nil, a.startJob(name, func(j *jobState) error {
+			defer func() {
+				a.mu.Lock()
+				a.questAt = time.Now()
+				a.mu.Unlock()
+			}()
+			if adb == "" {
+				return errors.New("The USB tools (adb) aren't set up yet.")
+			}
+			serial, problem := questDevice(adb)
+			if serial == "" {
+				return errors.New(strings.ToUpper(problem[:1]) + problem[1:] + ".")
+			}
+			st := loadState()
+			defer st.save()
+			if name == "pillow-remove" {
+				if err := pillowQuestRemove(adb, serial, source, st); err != nil {
+					return err
+				}
+				a.mu.Lock()
+				a.pillowCur, a.pillowNew = latestPCPillow(), nil // a pillow on this PC keeps its picture
+				a.mu.Unlock()
+				j.Result = "The default booster is back to normal."
+				return nil
+			}
+			a.mu.Lock()
+			pick := a.pillowNew
+			if cur := a.pillowCur; pick == nil && cur != nil && (st.Pillow == nil || st.Pillow.SHA != cur.SHA) {
+				pick = cur // put on this PC since: the same picture goes on the Quest
+			}
+			a.mu.Unlock()
+			old := st.Pillow
+			if pick != nil {
+				st.Pillow = pick
+			}
+			if err := pillowQuestInstall(adb, serial, source, st); err != nil {
+				st.Pillow = old
+				return err
+			}
+			a.mu.Lock()
+			a.pillowCur, a.pillowNew = st.Pillow, nil
+			a.mu.Unlock()
+			j.Result = "Start Echo VR, wear the default booster and look at yourself."
+			return nil
+		})
+	case "pillow-pc-pick":
+		return nil, a.startJob("pillow-pc-pick", func(j *jobState) error {
+			p, err := pickFolder()
+			if err != nil || p == "" {
+				return err
+			}
+			r, ok := pcGameRoot(p)
+			if !ok {
+				return errors.New("That folder doesn't have Echo VR for PC in it. Choose the folder that has bin\\win10\\echovr.exe inside (usually called ready-at-dawn-echo-arena).")
+			}
+			updatePCGames(func(g *pcGames) {
+				if !containsFold(g.Chosen, r) {
+					g.Chosen = append(g.Chosen, r)
+				}
+			})
+			a.pollPC(true)
+			j.Result = "Found " + pcCopyName(r) + "."
+			return nil
+		})
+	case "pillow-pc-search":
+		return nil, a.startJob("pillow-pc-search", func(j *jobState) error {
+			say("Looking through this PC's drives for Echo VR...")
+			found := a.searchPC(25 * time.Second)
+			a.mu.Lock()
+			n := len(a.pc.Roots)
+			a.mu.Unlock()
+			switch {
+			case n == 0:
+				return errors.New("Echo VR still wasn't found. Start it once with this app open, or choose its folder.")
+			case len(found) == 0:
+				j.Result = "Nothing new found."
+			default:
+				j.Result = fmt.Sprintf("Found Echo VR in %d place(s).", n)
+			}
+			return nil
+		})
+	case "pillow-pc-install", "pillow-pc-remove":
+		return nil, a.startJob(name, func(j *jobState) error {
+			defer a.pollPC(true)
+			if echoRunning() {
+				return errors.New("Close Echo VR first, then try again.")
+			}
+			roots := pcPillowRoots(game)
+			if len(roots) == 0 {
+				return errors.New("Echo VR (EchoVRCE) wasn't found on this PC.")
+			}
+			if name == "pillow-pc-remove" {
+				var err error
+				if pcNeedsAdmin(roots) {
+					err = a.elevated(j, name)
+				} else {
+					err = pillowPCRemove(game)
+				}
+				if err != nil {
+					return err
+				}
+				j.Result = "The default booster is back to normal on this PC."
+				return nil
+			}
+			a.mu.Lock()
+			pick := a.pillowNew
+			if pick == nil {
+				pick = a.pillowCur
+			}
+			a.mu.Unlock()
+			if pick == nil {
+				return errors.New("Choose a picture first.")
+			}
+			var err error
+			if pcNeedsAdmin(roots) {
+				if err = savePCPending(pick); err != nil {
+					return err
+				}
+				err = a.elevated(j, name)
+			} else {
+				err = pillowPCInstall(game, pick)
+			}
+			if err != nil {
+				return err
+			}
+			a.mu.Lock()
+			a.pillowCur, a.pillowNew = pick, nil
+			a.mu.Unlock()
+			j.Result = "Start Echo VR on this PC, wear the default booster and look at yourself."
+			return nil
+		})
 	case "quest-install", "quest-remove", "quest-report":
 		kind := map[string]string{"quest-install": "quest", "quest-remove": "quest-remove", "quest-report": "report"}[name]
 		return nil, a.startJob(kind, func(j *jobState) error {
@@ -585,7 +845,7 @@ func (a *app) action(name string) (any, error) {
 				enableAutoUpdate()
 				j.Result = "Start Echo VR on the headset and go to the lobby."
 			case "quest-remove":
-				if err := uninstallQuest(adb, serial, st); err != nil {
+				if err := removeXmasQuest(adb, serial, st); err != nil {
 					return err
 				}
 				j.Result = "Echo VR's own screens are back on the headset."
@@ -665,14 +925,27 @@ func (a *app) jobRunning() bool {
 // ---------------------------------------------------------------- start
 
 func runUI(source, game, hash string, openWindow bool) {
-	if source == "" {
+	if source == "" && !pillowApp() {
 		showMessage("Echo VR Christmas Lobby", "This copy of the installer has no download address yet.\n\n"+
 			"Download EchoChristmasLobby.exe from the add-on's GitHub releases page.")
 		return
 	}
-	a := &app{source: source, game: game, adb: findAdb(false)}
-	go a.fetchLatest()
-	go a.refresh(true)
+	a := &app{source: source, game: game, adb: findAdb(false), pillowCur: loadState().Pillow}
+	if a.pillowCur == nil {
+		a.pillowCur = latestPCPillow()
+	}
+	if pillowApp() {
+		go func() { // the drive search, once in a while, in the background
+			g := loadPCGames()
+			if t, err := time.Parse(time.RFC3339, g.Search); err != nil || time.Since(t) > 6*time.Hour || len(g.Found) == 0 {
+				a.searchPC(10 * time.Second)
+			}
+		}()
+	}
+	if !pillowApp() {
+		go a.fetchLatest()
+		go a.refresh(true)
+	}
 	go a.watch()
 	u := newUI(a, 1)
 	if hash == "remove" {

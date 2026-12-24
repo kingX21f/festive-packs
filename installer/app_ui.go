@@ -116,6 +116,9 @@ func newUI(a *app, scale float64) *UI {
 		u.snow = append(u.snow, flake{x: rnd.Float64() * (LW - SW), y: rnd.Float64() * (LH - BB), r: 0.7 + rnd.Float64()*1.9,
 			vy: 9 + rnd.Float64()*22, ph: rnd.Float64() * 6.28, a: 0.35 + rnd.Float64()*0.55})
 	}
+	if pillowApp() {
+		u.page = "pillow"
+	}
 	u.setScale(scale)
 	return u
 }
@@ -320,6 +323,9 @@ func (u *UI) contentLayer(page string, idx int) *Canvas {
 	u.mu.Lock()
 	src := u.imgs[slot]
 	u.mu.Unlock()
+	if pillowApp() {
+		src = nil // no Christmas art in the Body Pillow app
+	}
 	if src != nil {
 		if page == "home" { // the picture sits at the top; the text goes on the snow below it
 			bh := int(float64(h) * 0.8)
@@ -361,7 +367,7 @@ func (u *UI) Frame() *Canvas {
 		u.renderStatic(dt, overlay)
 	}
 	u.cv.CopyFrom(u.static)
-	if !overlay { // the moving parts go on top
+	if !overlay && !pillowApp() { // the moving parts go on top
 		old := u.cv.SetClip(Rect{u.p(SW), 0, u.p(LW - SW), u.p(LH - BB)})
 		u.drawSnow(dt)
 		u.drawGarland()
@@ -391,6 +397,7 @@ func (u *UI) stateKey() string {
 	}
 	fmt.Fprintf(&b, "%d|%d|%v|%v|%s|%s|%v|%v|%v|%v|%v|%s|", nimg, nlayers, s.Ready, s.Busy, s.Version, s.LatestErr,
 		s.EchoRunning, s.AutoUpdate, s.Quest, s.QuestReady, s.Installs, s.Repo)
+	fmt.Fprintf(&b, "%v|%v|", s.Pillow, s.PC)
 	for _, sc := range s.Screens {
 		fmt.Fprintf(&b, "%s%v%s,", sc.Slot, sc.Preview, sc.Label)
 	}
@@ -415,7 +422,7 @@ func (u *UI) renderStatic(dt float64, overlay bool) {
 	c.ResetClip()
 	c.Clear(cBG)
 	u.drawContent(dt)
-	if overlay { // frozen snow and lights under the overlay
+	if overlay && !pillowApp() { // frozen snow and lights under the overlay
 		old := c.SetClip(Rect{u.p(SW), 0, u.p(LW - SW), u.p(LH - BB)})
 		u.drawSnow(0)
 		u.drawGarland()
@@ -462,6 +469,10 @@ func (u *UI) drawContent(dt float64) {
 		u.pageQuest()
 	case "settings":
 		u.pageSettings()
+	case "pillow":
+		u.pagePillow()
+	case "pillow-pc":
+		u.pagePillowPC()
 	}
 	c.RestoreClip(old)
 }
@@ -609,9 +620,17 @@ func (u *UI) drawSidebar() {
 		c.DrawImage(m, int(u.p(22)), int(u.p(26)), 1)
 	}
 	c.Text(u.f("anton", 20), u.p(72), u.p(46), "ECHO VR", cText, u.p(1.2))
-	c.Text(u.f("inter-semibold", 12), u.p(72), u.p(63), "Christmas Lobby", cOrHi, 0)
+	sub := "Christmas Lobby"
+	if pillowApp() {
+		sub = "Body Pillow"
+	}
+	c.Text(u.f("inter-semibold", 12), u.p(72), u.p(63), sub, cOrHi, 0)
 
 	items := []struct{ id, label string }{{"home", "Home"}, {"screens", "Screens"}, {"quest", "Quest"}, {"settings", "Settings"}}
+	if pillowApp() {
+		items = items[:0]
+		items = append(items, struct{ id, label string }{"pillow", "Quest"}, struct{ id, label string }{"pillow-pc", "PC"})
+	}
 	y := 112.0
 	for _, it := range items {
 		r := u.R(12, y, SW-24, 44)
@@ -633,13 +652,17 @@ func (u *UI) drawSidebar() {
 		if active {
 			icol = cOrHi
 		}
-		u.icon(it.id, u.p(38), r.CY(), icol)
+		iconName := it.id
+		if pillowApp() {
+			iconName = map[string]string{"pillow": "quest", "pillow-pc": "screens"}[it.id]
+		}
+		u.icon(iconName, u.p(38), r.CY(), icol)
 		c.Text(u.f("inter-semibold", 14), u.p(60), r.CY()+u.p(5), it.label, col, 0)
 		// badges
 		if it.id == "home" && u.snap.updateReady() {
 			c.FillCircle(r.X+r.W-u.p(16), r.CY(), u.p(4), cOrange)
 		}
-		if it.id == "quest" && u.snap.Quest.State == "connected" {
+		if (it.id == "quest" || it.id == "pillow") && u.snap.Quest.State == "connected" {
 			c.FillCircle(r.X+r.W-u.p(16), r.CY(), u.p(4), cBlue)
 		}
 		page := it.id
@@ -652,6 +675,10 @@ func (u *UI) drawSidebar() {
 	}
 	// bottom: auto-update + versions
 	yb := LH - 74
+	if pillowApp() {
+		c.Text(u.f("inter", 12), u.p(24), u.p(yb+44), "App "+pillowAppVersion, cDim, 0)
+		return
+	}
 	dot := cDim
 	label := "Auto-update off"
 	if u.snap.AutoUpdate {
@@ -684,6 +711,9 @@ func (u *UI) icon(name string, cx, cy float64, col Color) {
 		c.StrokeShape(Shape{Rect: Rect{cx - 9*s, cy - 5*s, 18 * s, 11 * s}, R: 4 * s}, w, col)
 		c.FillCircle(cx-4*s, cy+0.5*s, 1.8*s, col)
 		c.FillCircle(cx+4*s, cy+0.5*s, 1.8*s, col)
+	case "pillow":
+		c.StrokeShape(Shape{Rect: Rect{cx - 4.5*s, cy - 9*s, 9 * s, 18 * s}, R: 3.5 * s}, w, col)
+		c.Line(cx-1.5*s, cy-4*s, cx+1.5*s, cy-4*s, w, col)
 	case "settings":
 		c.StrokeCircle(cx, cy, 5*s, w, col)
 		for k := 0; k < 8; k++ {
@@ -1201,6 +1231,9 @@ func (u *UI) drawBottomBar() {
 	c.FillRect(Rect{bar.X, bar.Y, bar.W, 1}, cLine)
 
 	title, sub, dot := u.status()
+	if pillowApp() {
+		title, sub, dot = u.pillowStatus()
+	}
 	x := u.p(SW + 28)
 	c.FillCircle(x+u.p(4), u.p(LH-BB+33), u.p(4.5), dot)
 	if dot == cOrange || dot == cGreen {
@@ -1225,6 +1258,9 @@ func (u *UI) drawBottomBar() {
 	}
 
 	label, act, enabled := u.mainAction()
+	if pillowApp() {
+		label, act, enabled = u.pillowMainAction()
+	}
 	r := u.R(LW-28-200, LH-BB+18, 200, 52)
 	style := stPrimary
 	if label == "Installed" {

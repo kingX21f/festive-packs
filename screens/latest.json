@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Echo VR Christmas Lobby",
-  "version": "2026.12.3.1",
-  "published": "2026-12-03T23:54:30Z",
+  "version": "2026.12.24",
+  "published": "2026-12-24T08:34:35Z",
   "repo": "kingX21f/festive-packs",
   "pc": {
     "target": "bin/win10/asset_patches",
@@ -2252,8 +2252,8 @@
     }
   ],
   "installer": {
-    "version": "1.6.1",
-    "sha256": "4f0143bab45efb60726b61ab8b05fec0a95ad06721bdebce9d71b72baeaaee54",
-    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.6.1/EchoChristmasLobby.exe"
+    "version": "1.7.0",
+    "sha256": "7b6123a0fa30978bd1fcead5c8c8471395dc11c0de81d693d7be164c24a43e44",
+    "url": "https://github.com/kingX21f/festive-packs/releases/download/v1.7.0/EchoChristmasLobby.exe"
   }
 }

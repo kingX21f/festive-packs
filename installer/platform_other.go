@@ -24,6 +24,13 @@ func showMessage(title, text string) { fmt.Println(title + ": " + text) }
 func showFile(p string)              { fmt.Println("show:", p) }
 func taskExists() bool               { return exists(filepath.Join(stateDir(), "fake-schedule.txt")) }
 
+func pickPicture() (string, error) {
+	if p := os.Getenv("ECL_FAKE_PICTURE"); p != "" {
+		return p, nil
+	}
+	return "", errors.New("no file picker here")
+}
+
 func pickFolder() (string, error) {
 	if p := os.Getenv("ECL_FAKE_PICK"); p != "" {
 		return p, nil
@@ -55,3 +62,13 @@ func scheduleUpdates(exe string) error {
 func removeSchedule() { _ = os.Remove(filepath.Join(stateDir(), "fake-schedule.txt")) }
 
 func removeStateDirLater() { _ = os.RemoveAll(stateDir()) }
+
+// runningEchoExes (tests): ECL_FAKE_RUNNING lists the echovr.exe paths "running".
+func runningEchoExes() []string {
+	if v := os.Getenv("ECL_FAKE_RUNNING"); v != "" {
+		return filepath.SplitList(v)
+	}
+	return nil
+}
+
+func libraryRoots() []string { return nil }

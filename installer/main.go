@@ -33,7 +33,34 @@ import (
 	"time"
 )
 
-var appVersion = "1.6.1"
+var appVersion = "1.7.0"
+
+// appVersionMark lets a newer app find the version of an installed copy (keep it equal to appVersion).
+const appVersionMark = "@@ECL-APP-VERSION@@1.7.0@@"
+
+// appMode: "pillow" when this program runs as the Body Pillow app. One program is both apps: a copy
+// whose file name has "pillow" in it is the Body Pillow app (or -ldflags "-X main.appMode=pillow").
+// Both share the state folder, so the Christmas app keeps the pillow and the other way round.
+var appMode = ""
+
+func init() {
+	if exe, err := os.Executable(); err == nil && appMode == "" && strings.Contains(strings.ToLower(filepath.Base(exe)), "pillow") {
+		appMode = "pillow"
+	}
+}
+
+const pillowAppVersion = "1.2.0"
+
+func pillowApp() bool { return appMode == "pillow" }
+
+func appTitle() string {
+	if pillowApp() {
+		return "Echo VR Body Pillow"
+	}
+	return "Echo VR Christmas Lobby"
+}
+
+var pictureArg string // -picture (Body Pillow app)
 
 // urlSlot is filled in by tools/publish.py when it publishes a release (it overwrites the '#'s in the
 // exe with the GitHub address), so the installer never has to be rebuilt to point at a repo.
@@ -117,6 +144,7 @@ type Latest struct {
 type Target struct {
 	Applied map[string]string `json:"applied"` // slot -> sha256 we put in place
 	Version string            `json:"version"`
+	Data    *pcDataState      `json:"data,omitempty"` // the same screens written into the game's own files
 }
 
 type State struct {
@@ -125,6 +153,7 @@ type State struct {
 	Extra     []string               `json:"extra_games,omitempty"` // folders picked by hand
 	LastCheck string                 `json:"last_check"`
 	Source    string                 `json:"source,omitempty"`
+	Pillow    *PillowState           `json:"pillow,omitempty"` // the body pillow this PC puts on the Quest
 }
 
 // ---------------------------------------------------------------- logging
@@ -408,6 +437,10 @@ func findInstalls(override string) []string {
 					cands = append(cands, r)
 					nested, _ := filepath.Glob(filepath.Join(r, "bin", "win10", "*", "ready-at-dawn-echo-arena"))
 					cands = append(cands, nested...)
+					if b != `` { // the Echo VR launcher's own copies sit beside Meta's (...\Software\Software\pc-latest\...)
+						side, _ := filepath.Glob(filepath.Join(drive, b, "*", "ready-at-dawn-echo-arena"))
+						cands = append(cands, side...)
+					}
 				}
 			}
 		}
@@ -530,6 +563,16 @@ func applyPC(root string, l *Latest, st *State) (string, error) {
 	sum := fmt.Sprintf("%d Christmas screen(s) on, %d left as EchoVRCE's", applied, kept)
 	if extra > 0 {
 		sum += fmt.Sprintf(", %d extra texture(s)", extra)
+	}
+	// the same files in the game's own data, so they show even when nEVR doesn't load its asset-patches plugin
+	dsum, err := applyPCData(root, ap, l, t)
+	switch {
+	case errors.Is(err, errNeedAdmin):
+		sum += "; game files: need administrator - open the app and press Install once"
+	case err != nil:
+		sum += "; game files: " + err.Error()
+	case dsum != "":
+		sum += "; " + dsum
 	}
 	return sum, nil
 }
@@ -736,6 +779,11 @@ var errNotPublished = errors.New("not published")
 var errNeedAdmin = errors.New("no permission to change the game folder (needs administrator)")
 
 func uninstallPC(root string, st *State) error {
+	if t := st.PC[root]; t != nil {
+		if err := removePCData(root, t); err != nil {
+			return err
+		}
+	}
 	ap := filepath.Join(root, "bin", "win10", "asset_patches")
 	manPath := filepath.Join(ap, "manifest.json")
 	if b, err := os.ReadFile(manPath); err == nil {
@@ -792,7 +840,7 @@ func runUpdate(src, game string, interactive bool) (int, error) {
 	if len(st.QuestData) > 0 && l.QuestData != nil && len(l.QuestData.Files)+len(l.QuestData.Decorate)+len(l.QuestData.Lobby) > 0 {
 		if adb := findAdb(false); adb != "" {
 			if serial, _ := questDevice(adb); serial != "" {
-				if qs := st.QuestData[serial]; qs != nil && (qs.Version != l.Version || qs.Lobby != lobbyKey(l.QuestData)) {
+				if qs := st.QuestData[serial]; xmasOn(qs) && (qs.Version != l.Version || qs.Lobby != lobbyKey(l.QuestData)) {
 					switch {
 					case questGameRunning(adb):
 						say("Quest: Echo VR is running on the headset - updating it later")
@@ -934,11 +982,17 @@ func uninstallAll(game string) (everything bool, err error) {
 			serial, problem = questDevice(adb)
 		}
 		if serial != "" && st.QuestData[serial] != nil {
-			if err := uninstallQuest(adb, serial, st); err != nil {
+			if err := removeXmasQuest(adb, serial, st); err != nil {
 				return false, fmt.Errorf("Quest: %w", err)
 			}
 		}
-		if len(st.QuestData) > 0 {
+		left := 0
+		for _, qs := range st.QuestData {
+			if xmasOn(qs) {
+				left++
+			}
+		}
+		if left > 0 {
 			if serial != "" {
 				problem = "it's a different headset than the one plugged in"
 			}
@@ -956,24 +1010,36 @@ func uninstallAll(game string) (everything bool, err error) {
 func main() {
 	upd := flag.Bool("update", false, "check for updates and apply them (what the hourly task runs)")
 	q := flag.Bool("quiet", false, "no output")
-	do := flag.String("do", "", "run one action without a window: install | remove | quest-install | quest-remove")
+	do := flag.String("do", "", "run one action without a window: install | remove | quest-install | quest-remove | pillow-install | pillow-remove | pillow-pc-install | pillow-pc-remove")
 	logTo := flag.String("log", "", "write the action's log here (used by the window)")
 	un := flag.Bool("uninstall", false, "open the window ready to remove the add-on")
 	src := flag.String("source", "", "latest.json URL or path (default: the add-on's GitHub; 'default' to reset)")
 	game := flag.String("game", "", "EchoVRCE game folder")
 	noWindow := flag.Bool("no-window", false, "start the app's server but don't open a window (testing)")
+	flag.StringVar(&pictureArg, "picture", "", "Body Pillow app: the picture for the pillow (with -do pillow-install)")
+	ver := flag.Bool("version", false, "print the version")
 	flag.Parse()
+	if *ver {
+		fmt.Println(appTitle(), appVersion, pillowAppVersion, appVersionMark)
+		return
+	}
+	if pillowApp() {
+		*upd = false // the Body Pillow app has no hourly task
+	}
 	quiet = *q || *do != "" || !*upd
 
 	_ = os.MkdirAll(stateDir(), 0o755)
 	logPath := filepath.Join(stateDir(), "log.txt")
+	if pillowApp() {
+		logPath = filepath.Join(stateDir(), "pillow-log.txt")
+	}
 	if *logTo != "" {
 		logPath, rawLog = *logTo, true
 	}
 	if f, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
 		if fi, _ := f.Stat(); !rawLog && fi != nil && fi.Size() > 1<<20 { // keep the log small
 			f.Close()
-			_ = os.Rename(logPath, filepath.Join(stateDir(), "log.old.txt"))
+			_ = os.Rename(logPath, strings.TrimSuffix(logPath, ".txt")+".old.txt")
 			f, _ = os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 		}
 		logFile = f
@@ -1034,6 +1100,43 @@ func runAction(action, source, game string) error {
 	case "remove":
 		_, err := uninstallAll(game)
 		return err
+	case "pillow-install", "pillow-remove":
+		adb := findAdb(true)
+		if adb == "" {
+			return errors.New("the USB tools (adb) couldn't be downloaded - check the internet connection")
+		}
+		serial, problem := questDevice(adb)
+		if serial == "" {
+			return errors.New(problem)
+		}
+		st := loadState()
+		defer st.save()
+		if action == "pillow-remove" {
+			return pillowQuestRemove(adb, serial, source, st)
+		}
+		if pictureArg != "" {
+			if err := setPillowPicture(st, pictureArg); err != nil {
+				return err
+			}
+		}
+		return pillowQuestInstall(adb, serial, source, st)
+	case "pillow-pc-install":
+		p := loadPCPending()
+		if p == nil && pictureArg != "" {
+			var err error
+			if p, err = preparePillowFile(pictureArg); err != nil {
+				return err
+			}
+		}
+		if p == nil {
+			p = loadState().Pillow
+		}
+		if p == nil {
+			p = latestPCPillow()
+		}
+		return pillowPCInstall(game, p)
+	case "pillow-pc-remove":
+		return pillowPCRemove(game)
 	case "quest-install", "quest-remove":
 		adb := findAdb(false)
 		if adb == "" {
@@ -1046,7 +1149,7 @@ func runAction(action, source, game string) error {
 		st := loadState()
 		defer st.save()
 		if action == "quest-remove" {
-			return uninstallQuest(adb, serial, st)
+			return removeXmasQuest(adb, serial, st)
 		}
 		l, err := fetchLatest(source)
 		if err != nil {

@@ -87,6 +87,8 @@ def find_game():
                      r"Games", ""):
             r = os.path.join(f"{drive}:\\", base, "ready-at-dawn-echo-arena")
             pats += [r, os.path.join(r, "bin", "win10", "*", "ready-at-dawn-echo-arena")]
+            if base:  # the Echo VR launcher's own copies sit beside Meta's (...\Software\Software\pc-latest\...)
+                pats.append(os.path.join(f"{drive}:\\", base, "*", "ready-at-dawn-echo-arena"))
     for p in pats:
         for r in glob.glob(p):
             if os.path.isdir(os.path.join(r, "bin", "win10", "asset_patches", "posters")):

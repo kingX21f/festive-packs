@@ -538,6 +538,9 @@ func TestPCRebuilt(t *testing.T) {
 
 // How the game's own packer sizes frames: biggest multi-file frame, smallest single-file frame, etc.
 func TestPCFrameRules(t *testing.T) {
+	if os.Getenv("ECL_PC_MAN") == "" {
+		t.Skip("ECL_PC_MAN not set")
+	}
 	path := os.Getenv("ECL_PC_MAN")
 	blob, err := os.ReadFile(path)
 	if err != nil {
@@ -591,6 +594,9 @@ func TestPCFrameRules(t *testing.T) {
 }
 
 func TestPCFrameTable(t *testing.T) {
+	if os.Getenv("ECL_PC_MAN") == "" {
+		t.Skip("ECL_PC_MAN not set")
+	}
 	blob, err := os.ReadFile(os.Getenv("ECL_PC_MAN"))
 	if err != nil {
 		t.Fatal(err)

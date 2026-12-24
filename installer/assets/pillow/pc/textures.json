@@ -1,0 +1,220 @@
+[
+ {
+  "slot": 0,
+  "kind": "black",
+  "name": "39e8fabd30b7be05",
+  "file": "desc",
+  "size": 11340,
+  "head": 404,
+  "head_sha256": "dd37d8dfaa681dfd396a84d2564e092e15659c3accd7e515d3987b7c2399c530",
+  "fmt": "BC4",
+  "width": 256,
+  "height": 256,
+  "mips": 9,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "9e25fd54fb7c8b14",
+    "width": 256,
+    "height": 256,
+    "size": 32768
+   }
+  ]
+ },
+ {
+  "slot": 4,
+  "kind": "black",
+  "name": "87f9c232e753fd8f",
+  "file": "desc",
+  "size": 11340,
+  "head": 404,
+  "head_sha256": "32a61b55091d44bfb1eaf381c72e6fd13e077e1dcce1fd2b5140931edd3b2326",
+  "fmt": "BC1_SRGB",
+  "width": 1024,
+  "height": 1024,
+  "mips": 11,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "507028bdab047eb2",
+    "width": 256,
+    "height": 256,
+    "size": 32768
+   },
+   {
+    "name": "507028bdab047eb3",
+    "width": 512,
+    "height": 512,
+    "size": 131072
+   },
+   {
+    "name": "13f34c48a8e35710",
+    "width": 1024,
+    "height": 1024,
+    "size": 524288
+   }
+  ]
+ },
+ {
+  "slot": 8,
+  "kind": "picture",
+  "name": "87f9c232e755fc94",
+  "file": "desc",
+  "size": 22276,
+  "head": 404,
+  "head_sha256": "f276626beb7642caca57d7e635ae6294abfd8db7f10cda098486053dc7b5bd80",
+  "fmt": "BC3_SRGB",
+  "width": 1024,
+  "height": 1024,
+  "mips": 11,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "567133bdab047eb2",
+    "width": 256,
+    "height": 256,
+    "size": 65536
+   },
+   {
+    "name": "567133bdab047eb3",
+    "width": 512,
+    "height": 512,
+    "size": 262144
+   },
+   {
+    "name": "e93e99a37b923c6c",
+    "width": 1024,
+    "height": 1024,
+    "size": 1048576
+   }
+  ]
+ },
+ {
+  "slot": 10,
+  "kind": "pack",
+  "name": "056031c923d55d5e",
+  "file": "dds",
+  "size": 11084,
+  "head": 148,
+  "head_sha256": "e4ea9c1b0a1e7eebdeb3f9d433f64907a391b1b267d5102bde53c48e31dd4afa",
+  "fmt": "BC1",
+  "width": 128,
+  "height": 128,
+  "mips": 8,
+  "streams": []
+ },
+ {
+  "slot": 12,
+  "kind": "mask",
+  "name": "87f9c232e755fd96",
+  "file": "desc",
+  "size": 22276,
+  "head": 404,
+  "head_sha256": "3f22105abe0c071b04f84662c8f014e72b9e31adcc4fbb653b0cf7444cb1dcf7",
+  "fmt": "BC7",
+  "width": 1024,
+  "height": 1024,
+  "mips": 11,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "567031bdab047eb2",
+    "width": 256,
+    "height": 256,
+    "size": 65536
+   },
+   {
+    "name": "567031bdab047eb3",
+    "width": 512,
+    "height": 512,
+    "size": 262144
+   },
+   {
+    "name": "e83c99a37b923c6c",
+    "width": 1024,
+    "height": 1024,
+    "size": 1048576
+   }
+  ]
+ },
+ {
+  "slot": 15,
+  "kind": "normal",
+  "name": "87f9c232e758fd8a",
+  "file": "desc",
+  "size": 22276,
+  "head": 404,
+  "head_sha256": "fda8bf736dd6a75d96850d2d49f1d72e90fffe76f261fdf287d6799c235d1efb",
+  "fmt": "BC5",
+  "width": 1024,
+  "height": 1024,
+  "mips": 11,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "5b702dbdab047eb2",
+    "width": 256,
+    "height": 256,
+    "size": 65536
+   },
+   {
+    "name": "5b702dbdab047eb3",
+    "width": 512,
+    "height": 512,
+    "size": 262144
+   },
+   {
+    "name": "34d4142785e779fe",
+    "width": 1024,
+    "height": 1024,
+    "size": 1048576
+   }
+  ]
+ },
+ {
+  "slot": 16,
+  "kind": "black",
+  "name": "934393a55306fe01",
+  "file": "desc",
+  "size": 11340,
+  "head": 404,
+  "head_sha256": "159a8581c76bea1a194541c4b5e6a9e77f83d77e8d187221c9f7872b7b7a78e1",
+  "fmt": "BC1",
+  "width": 1024,
+  "height": 1024,
+  "mips": 11,
+  "tail_width": 128,
+  "tail_height": 128,
+  "tail_mips": 8,
+  "streams": [
+   {
+    "name": "6c1b663babe50206",
+    "width": 256,
+    "height": 256,
+    "size": 32768
+   },
+   {
+    "name": "6c1b663babe50207",
+    "width": 512,
+    "height": 512,
+    "size": 131072
+   },
+   {
+    "name": "51a6cec174f66e08",
+    "width": 1024,
+    "height": 1024,
+    "size": 524288
+   }
+  ]
+ }
+]

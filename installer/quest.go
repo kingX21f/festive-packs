@@ -90,7 +90,9 @@ type QuestState struct {
 	PackageSize int               `json:"package_size"`
 	Applied     map[string]string `json:"applied"`
 	Version     string            `json:"version"`
-	Lobby       string            `json:"lobby,omitempty"` // lobbyKey of the lobby decorations that went in
+	Lobby       string            `json:"lobby,omitempty"`  // lobbyKey of the lobby decorations that went in
+	Xmas        *bool             `json:"xmas,omitempty"`   // Christmas screens asked for on this headset (unset: from before the pillow)
+	Pillow      string            `json:"pillow,omitempty"` // pillowKey of the body pillow that went in
 	Model       string            `json:"model,omitempty"`
 	When        string            `json:"when"`
 }
@@ -314,18 +316,44 @@ func metaPatch(m questTexMeta, oldSize, newSize int) func([]byte) ([]byte, error
 	}
 }
 
+// xmasOn: did this headset get the Christmas screens from this PC (rather than only the body pillow)?
+func xmasOn(qs *QuestState) bool {
+	if qs == nil {
+		return false
+	}
+	if qs.Xmas != nil {
+		return *qs.Xmas
+	}
+	return qs.Version != ""
+}
+
+// applyQuest puts the Christmas screens on the headset (and keeps this PC's body pillow on it).
 func applyQuest(adb, serial string, l *Latest, st *State) error {
+	return questSync(adb, serial, l, st, true)
+}
+
+// questSync makes the headset hold what this PC wants on it: the Christmas screens when xmas is true
+// (from l), and the body pillow whenever this PC has one. Everything goes into one new package, built
+// from the headset's original file list.
+func questSync(adb, serial string, l *Latest, st *State, xmas bool) error {
 	// Big installs hold hundreds of MB of textures at once: collect garbage often so memory stays near what is live.
 	defer debug.SetGCPercent(debug.SetGCPercent(25))
-	qd := l.QuestData
-	if qd == nil || len(qd.Files)+len(qd.Decorate) == 0 {
-		return errors.New("Quest screens aren't published yet.")
+	qd := &QuestData{Manifest: pillowManifest}
+	var typ, metaTyp uint64
+	if xmas {
+		qd = l.QuestData
+		if qd == nil || len(qd.Files)+len(qd.Decorate) == 0 {
+			return errors.New("Quest screens aren't published yet.")
+		}
+		var err error
+		typ, err = strconv.ParseUint(qd.Type, 16, 64)
+		if err != nil || !regexp.MustCompile(`^[0-9a-f]{16}$`).MatchString(qd.Manifest) {
+			return errors.New("the published Quest screens look damaged (bad file names)")
+		}
+		metaTyp, _ = strconv.ParseUint(qd.MetaType, 16, 64)
+	} else if st.Pillow == nil {
+		return errors.New("there's nothing to put on the headset")
 	}
-	typ, err := strconv.ParseUint(qd.Type, 16, 64)
-	if err != nil || !regexp.MustCompile(`^[0-9a-f]{16}$`).MatchString(qd.Manifest) {
-		return errors.New("the published Quest screens look damaged (bad file names)")
-	}
-	metaTyp, _ := strconv.ParseUint(qd.MetaType, 16, 64)
 	say("Finding Echo VR's data on the headset...")
 	ver, dir, err := questDataDir(adb, qd.Manifest)
 	if err != nil {
@@ -589,8 +617,30 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 		}
 		addTexture(dc.Slot, dc.Label, name, out, meta, dc.Size)
 	}
-	if len(edits) == 0 {
+	if xmas && len(edits) == 0 {
 		return errors.New("none of the Christmas screens fit this version of Echo VR on the headset")
+	}
+	pillowOn := false
+	if st.Pillow != nil {
+		var pe []*questEdit
+		var err error
+		if qd.Manifest != pillowManifest {
+			err = errors.New("this version of Echo VR keeps its booster somewhere else")
+		} else {
+			say("Making the body pillow...")
+			pe, err = pillowEdits(m, readFile, st.Pillow)
+		}
+		switch {
+		case err != nil && xmas:
+			say("  Body pillow: %v - it stays off.", err)
+		case err != nil:
+			return fmt.Errorf("body pillow: %w", err)
+		default:
+			edits, pillowOn = append(edits, pe...), true
+		}
+	}
+	if len(edits) == 0 {
+		return errors.New("nothing fits this version of Echo VR on the headset")
 	}
 
 	// 4. rebuild every frame that holds a changed file, into one new package
@@ -630,8 +680,15 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 		return restoreAfterFailure(adb, mpath, base, errors.New("the headset's copy didn't match after copying"))
 	}
 	qs.ModSHA, qs.Package, qs.PackageSize = sha256Bytes(newMan), pkgIdx, len(pkg)
-	qs.Applied, qs.Version, qs.When = applied, l.Version, time.Now().Format(time.RFC3339)
-	qs.Lobby = lobbyKey(qd)
+	qs.Applied, qs.When = applied, time.Now().Format(time.RFC3339)
+	qs.Version, qs.Lobby = "", ""
+	if xmas {
+		qs.Version, qs.Lobby = l.Version, lobbyKey(qd)
+	}
+	qs.Xmas, qs.Pillow = &xmas, ""
+	if pillowOn {
+		qs.Pillow = pillowKey(st.Pillow)
+	}
 	if mm, _ := adbRun(adb, "shell", "getprop ro.product.model"); strings.TrimSpace(mm) != "" {
 		qs.Model = strings.TrimSpace(mm)
 	}
@@ -646,14 +703,21 @@ func applyQuest(adb, serial string, l *Latest, st *State) error {
 		switch {
 		case lobbySlots[ed.slot]:
 			nLobby++
+		case strings.HasPrefix(ed.slot, "pillow_"):
 		case ed.data != nil:
 			n++
 		}
 	}
-	if nLobby > 0 {
+	switch {
+	case !xmas:
+		say("Quest: the body pillow is on the default booster. Start Echo VR on the headset to see it.")
+	case nLobby > 0:
 		say("Quest: %d Christmas screen(s) and the lobby decorations (%d of %d files) are in. Start Echo VR on the headset to see them.", n, nLobby, len(qd.Lobby))
-	} else {
+	default:
 		say("Quest: %d Christmas screen(s) are in. Start Echo VR on the headset to see them.", n)
+	}
+	if xmas && pillowOn {
+		say("Quest: the body pillow is on too.")
 	}
 	return nil
 }
@@ -750,10 +814,10 @@ func uninstallQuest(adb, serial string, st *State) error {
 			return errors.New("Echo VR's file list didn't come back right - try Remove again")
 		}
 		_, _ = adbRun(adb, "shell", "rm -f "+shq(pkg))
-		say("Quest: Echo VR's own screens are back.")
+		say("Quest: Echo VR's own %s are back.", ownWord())
 	case sha == qs.OrigSHA:
 		_, _ = adbRun(adb, "shell", "rm -f "+shq(pkg))
-		say("Quest: Echo VR's own screens were already back.")
+		say("Quest: Echo VR's own %s were already back.", ownWord())
 	default:
 		// Echo VR's data was replaced since (an update): only tidy up our package if nothing uses it.
 		if cur, err := adbPull(adb, mpath); err == nil {
@@ -761,10 +825,72 @@ func uninstallQuest(adb, serial string, st *State) error {
 				_, _ = adbRun(adb, "shell", "rm -f "+shq(pkg))
 			}
 		}
-		say("Quest: Echo VR's data was updated since, so the Christmas screens were already gone.")
+		say("Quest: Echo VR's data was updated since, so the changes were already gone.")
 	}
 	delete(st.QuestData, serial)
 	return nil
+}
+
+// ownWord: what "Echo VR's own ..." are, in messages.
+func ownWord() string {
+	if pillowApp() {
+		return "files"
+	}
+	return "screens"
+}
+
+// removeXmasQuest takes the Christmas screens off the headset; a body pillow set up on this PC stays on.
+func removeXmasQuest(adb, serial string, st *State) error {
+	if qs := st.QuestData[serial]; st.Pillow != nil && qs != nil && questStatus(adb, serial, st).State == "on" {
+		say("Taking the Christmas screens off the headset (the body pillow stays on)...")
+		return questSync(adb, serial, nil, st, false)
+	}
+	return uninstallQuest(adb, serial, st)
+}
+
+// pillowQuestInstall puts this PC's body pillow on the headset, keeping the Christmas screens if they're on it.
+func pillowQuestInstall(adb, serial, source string, st *State) error {
+	if st.Pillow == nil {
+		return errors.New("pick a picture for the pillow first")
+	}
+	upgradeChristmasApp()
+	var l *Latest
+	keepXmas := xmasOn(st.QuestData[serial]) && questStatus(adb, serial, st).State == "on"
+	if keepXmas {
+		say("The Christmas screens are on this headset - they stay on.")
+		var err error
+		if l, err = fetchLatest(source); err != nil {
+			return fmt.Errorf("the Christmas screens on this headset need their update info to stay on, and it couldn't be read: %w", err)
+		}
+	}
+	return questSync(adb, serial, l, st, keepXmas)
+}
+
+// pillowQuestRemove takes the body pillow off the headset (the Christmas screens stay if they're on it)
+// and forgets this PC's pillow.
+func pillowQuestRemove(adb, serial, source string, st *State) error {
+	old := st.Pillow
+	st.Pillow = nil
+	qs := st.QuestData[serial]
+	var err error
+	switch {
+	case qs == nil || qs.Pillow == "":
+		say("There's no body pillow on this headset.")
+	case xmasOn(qs) && questStatus(adb, serial, st).State == "on":
+		say("Taking the body pillow off (the Christmas screens stay on)...")
+		var l *Latest
+		if l, err = fetchLatest(source); err == nil {
+			err = questSync(adb, serial, l, st, true)
+		}
+	default:
+		if err = uninstallQuest(adb, serial, st); err == nil {
+			say("Quest: the default booster is back to normal.")
+		}
+	}
+	if err != nil {
+		st.Pillow = old
+	}
+	return err
 }
 
 // ---------------------------------------------------------------- status
